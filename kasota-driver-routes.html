@@ -1043,6 +1043,30 @@ function runExport() {
     allData = JSON.parse(localStorage.getItem("kasota-routes") || "{}");
   } catch (e) { allData = {}; }
 
+  // Ensure baseline days exist so export includes original completed work
+  const baselines = [
+    { key: "2026-12-17|Joey|downtown", routeKey: "downtown", doneArr: originalJoey17thDone, date: "2026-12-17", driver: "Joey" },
+    { key: "2026-12-16|Tucker|ne-mankato", routeKey: "ne-mankato", doneArr: originalTucker16thDone, date: "2026-12-16", driver: "Tucker" }
+  ];
+  baselines.forEach(b => {
+    if (!allData[b.key]) {
+      allData[b.key] = {
+        stops: routes[b.routeKey].stops.map((s, i) => ({
+          account: s.account || "",
+          place: s.place || "",
+          notes: s.notes || "",
+          done: !!(b.doneArr[i]),
+          completedAt: b.doneArr[i] ? (b.date + "T12:00:00.000Z") : null,
+          overAmount: s.overAmount || "",
+          driverNotes: s.driverNotes || "",
+          savedComments: s.savedComments || []
+        })),
+        specials: [],
+        shift: { start: "06:00", finish: "14:00" }
+      };
+    }
+  });
+
   const rows = [];
   rows.push(["Kasota Salt - Report"]);
   rows.push(["Generated", new Date().toLocaleString()]);
@@ -1051,7 +1075,7 @@ function runExport() {
   rows.push(["Driver Filter", driverFilter]);
   rows.push(["Route Filter", routeFilter]);
   rows.push([]);
-  rows.push(["Date", "Driver", "Route", "Account", "Place", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments"]);
+  rows.push(["Date", "Driver", "Route", "Account", "Place", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments"]);
 
   Object.keys(allData).forEach(key => {
     const parts = key.split("|");
@@ -1064,13 +1088,16 @@ function runExport() {
 
     const day = allData[key];
     const routeName = (routes[routeKey] && routes[routeKey].name) || routeKey;
-    (day.stops || []).forEach(s => {
+    const baseStops = (routes[routeKey] && routes[routeKey].stops) || [];
+    (day.stops || []).forEach((s, i) => {
+      const base = baseStops[i] || {};
       rows.push([
         date,
         driver,
         routeName,
-        s.account || "",
-        s.place || "",
+        base.account || s.account || "",
+        base.place || s.place || "",
+        base.notes || s.notes || "",
         s.done ? "Yes" : "No",
         s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
         s.overAmount || "",
