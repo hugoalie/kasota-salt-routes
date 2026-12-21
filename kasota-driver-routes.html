@@ -372,7 +372,6 @@
         <option value="madison">Madison Ave</option>
         <option value="lake-crystal">Lake Crystal / St. Peter</option>
       </select>
-      </select>
     </label>
     <div style="text-align:center;">
       <button class="confirm-yes" id="exportGo">Export</button>
@@ -394,19 +393,6 @@
 </footer>
 
 <script>
-// v2.4
-let currentRoute = "downtown";
-let currentFilter = "all";
-let currentStatus = "all";
-let searchTerm = "";
-let shiftState = {
-  driver: "Joey",
-  date: "2026-12-17",
-  start: "06:00",
-  finish: "14:00"
-};
-let specialStops = [];
-
 // Paste your Google Apps Script Web App URL here after deploying
 const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-n2AaWijcx2h-n0dTudGES16K5tBpX5yfl_eXM0aDjEUWOvGVz_zg/exec';
 
@@ -637,6 +623,18 @@ const routes = {
     ]
   }
 };
+
+let currentRoute = "downtown";
+let currentFilter = "all";
+let currentStatus = "all";
+let searchTerm = "";
+let shiftState = {
+  driver: "Joey",
+  date: "2026-12-17",
+  start: "06:00",
+  finish: "14:00"
+};
+
 function formatTime(t) {
   if (!t) return "";
   const [h, m] = t.split(":").map(Number);
@@ -781,6 +779,8 @@ function saveState() {
     // localStorage unavailable
   }
 }
+
+let specialStops = [];
 
 function renderSpecials() {
   const container = document.getElementById("specialStops");
