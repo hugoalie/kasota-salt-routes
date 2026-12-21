@@ -671,29 +671,6 @@ function resetStopsToBlank() {
   });
 }
 
-const originalJoey17thDone = routes.downtown.stops.map(s => !!s.done);
-const originalTucker16thDone = routes["ne-mankato"].stops.map(s => !!s.done);
-
-function applyOriginal17thStatus() {
-  routes.downtown.stops.forEach((s, i) => {
-    s.done = originalJoey17thDone[i] || false;
-    s.completedAt = s.done ? "2026-12-17T12:00:00.000Z" : null;
-    s.overAmount = "";
-    s.driverNotes = "";
-    s.savedComments = [];
-  });
-}
-
-function applyOriginal16thStatus() {
-  routes["ne-mankato"].stops.forEach((s, i) => {
-    s.done = originalTucker16thDone[i] || false;
-    s.completedAt = s.done ? "2026-12-16T12:00:00.000Z" : null;
-    s.overAmount = "";
-    s.driverNotes = "";
-    s.savedComments = [];
-  });
-}
-
 function loadState() {
   try {
     const saved = localStorage.getItem("kasota-routes");
@@ -719,14 +696,6 @@ function loadState() {
         }
       });
       specialStops = dayData.specials || [];
-    } else if (key === "2026-12-17|Joey|downtown" && !dayData) {
-      applyOriginal17thStatus();
-      specialStops = [];
-      setTimeout(() => saveState(), 0);
-    } else if (key === "2026-12-16|Tucker|ne-mankato" && !dayData) {
-      applyOriginal16thStatus();
-      specialStops = [];
-      setTimeout(() => saveState(), 0);
     } else {
       resetStopsToBlank();
       specialStops = [];
@@ -739,13 +708,7 @@ function loadState() {
       document.getElementById("finishTime").value = shiftState.finish;
     }
   } catch (e) {
-    if (getStorageKey() === "2026-12-17|Joey|downtown") {
-      applyOriginal17thStatus();
-    } else if (getStorageKey() === "2026-12-16|Tucker|ne-mankato") {
-      applyOriginal16thStatus();
-    } else {
-      resetStopsToBlank();
-    }
+    resetStopsToBlank();
   }
   updateShiftInfo();
 }
@@ -1144,30 +1107,6 @@ function runExport() {
   try {
     allData = JSON.parse(localStorage.getItem("kasota-routes") || "{}");
   } catch (e) { allData = {}; }
-
-  // Ensure baseline days exist so export includes original completed work
-  const baselines = [
-    { key: "2026-12-17|Joey|downtown", routeKey: "downtown", doneArr: originalJoey17thDone, date: "2026-12-17", driver: "Joey" },
-    { key: "2026-12-16|Tucker|ne-mankato", routeKey: "ne-mankato", doneArr: originalTucker16thDone, date: "2026-12-16", driver: "Tucker" }
-  ];
-  baselines.forEach(b => {
-    if (!allData[b.key]) {
-      allData[b.key] = {
-        stops: routes[b.routeKey].stops.map((s, i) => ({
-          account: s.account || "",
-          place: s.place || "",
-          notes: s.notes || "",
-          done: !!(b.doneArr[i]),
-          completedAt: b.doneArr[i] ? (b.date + "T12:00:00.000Z") : null,
-          overAmount: s.overAmount || "",
-          driverNotes: s.driverNotes || "",
-          savedComments: s.savedComments || []
-        })),
-        specials: [],
-        shift: { start: "06:00", finish: "14:00" }
-      };
-    }
-  });
 
   const rows = [];
   rows.push(["Kasota Salt - Report"]);
