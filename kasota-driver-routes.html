@@ -394,7 +394,16 @@
 </footer>
 
 <script>
-// v2.1
+// v2.2
+let currentRoute = "downtown";
+let shiftState = {
+  driver: "Joey",
+  date: "2026-12-17",
+  start: "06:00",
+  finish: "14:00"
+};
+let specialStops = [];
+
 // Paste your Google Apps Script Web App URL here after deploying
 const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-n2AaWijcx2h-n0dTudGES16K5tBpX5yfl_eXM0aDjEUWOvGVz_zg/exec';
 
@@ -625,15 +634,6 @@ const routes = {
     ]
   }
 };
-let currentRoute = "downtown";
-let shiftState = {
-  driver: "Joey",
-  date: "2026-12-17",
-  start: "06:00",
-  finish: "14:00"
-};
-let specialStops = [];
-
 function formatTime(t) {
   if (!t) return "";
   const [h, m] = t.split(":").map(Number);
