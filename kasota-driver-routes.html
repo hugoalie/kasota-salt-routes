@@ -285,7 +285,7 @@
     <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:160px;">
       Route
       <select id="routeSelect">
-        <option value="all">All Routes</option>
+        <option value="all" selected>All Routes</option>
         <option value="downtown">Downtown / 3rd Ave</option>
         <option value="ne-mankato">NE Mankato</option>
         <option value="north-mankato">North Mankato</option>
@@ -631,7 +631,7 @@ const routes = {
   }
 };
 
-let currentRoute = "downtown";
+let currentRoute = "all";
 let currentFilter = "all";
 let currentStatus = "all";
 let searchTerm = "";
@@ -801,16 +801,31 @@ function updateProgress() {
 }
 
 function getAllStops() {
+  // v2.5 - always combine when All Routes is selected
   const combined = [];
-  const keys = currentRoute === "all" ? Object.keys(routes) : [currentRoute];
+  let keys;
+  if (currentRoute === "all" || !routes[currentRoute]) {
+    keys = Object.keys(routes);
+  } else {
+    keys = [currentRoute];
+  }
   keys.forEach(routeKey => {
-    if (!routes[routeKey]) return;
-    routes[routeKey].stops.forEach((stop, idx) => {
+    const route = routes[routeKey];
+    if (!route || !route.stops) return;
+    route.stops.forEach((stop, idx) => {
       combined.push({
-        ...stop,
+        account: stop.account || "",
+        place: stop.place || "",
+        notes: stop.notes || "",
+        amt: stop.amt || "",
+        done: !!stop.done,
+        completedAt: stop.completedAt || null,
+        overAmount: stop.overAmount || "",
+        driverNotes: stop.driverNotes || "",
+        savedComments: stop.savedComments || [],
         _routeKey: routeKey,
         _idx: idx,
-        _routeName: routes[routeKey].name
+        _routeName: route.name || routeKey
       });
     });
   });
