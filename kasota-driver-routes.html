@@ -295,8 +295,14 @@
     <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:120px;">
       Driver
       <select id="driverSelect">
-        <option value="Joey">Joey</option>
-        <option value="Tucker">Tucker</option>
+        <option value="Jamison">Jamison</option>
+        <option value="Joey B">Joey B</option>
+        <option value="Nick E">Nick E</option>
+        <option value="Nolan">Nolan</option>
+        <option value="Tim Fuller">Tim Fuller</option>
+        <option value="Tucker N">Tucker N</option>
+        <option value="Tyler A">Tyler A</option>
+        <option value="Wyatt">Wyatt</option>
       </select>
     </label>
   </div>
@@ -314,7 +320,7 @@
       <input type="time" id="finishTime" value="14:00">
     </label>
   </div>
-  <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Joey • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
+  <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Jamison • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
   <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
   <div class="progress-text" id="progressText">0 of 0 complete</div>
   <button id="exportBtn" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Report</button>
@@ -629,7 +635,7 @@ let currentFilter = "all";
 let currentStatus = "all";
 let searchTerm = "";
 let shiftState = {
-  driver: "Joey",
+  driver: "Jamison",
   date: "2026-12-17",
   start: "06:00",
   finish: "14:00"
