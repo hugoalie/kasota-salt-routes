@@ -847,7 +847,7 @@ function render() {
       lastRoute = stop._routeName;
       html += `<div class="section-title">${stop._routeName}</div>`;
     }
-    const routeLabel = currentRoute === "all" ? ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName}</span>` : "";
+    const routeLabel = ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName || routes[routeKey]?.name || ""}</span>`;
     const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
     html += `
       <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}" data-route="${routeKey}">
