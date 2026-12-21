@@ -801,16 +801,20 @@ function updateProgress() {
 }
 
 function getAllStops() {
-  if (currentRoute === "all") {
-    const combined = [];
-    Object.keys(routes).forEach(routeKey => {
-      routes[routeKey].stops.forEach((stop, idx) => {
-        combined.push({ ...stop, _routeKey: routeKey, _idx: idx, _routeName: routes[routeKey].name });
+  const combined = [];
+  const keys = currentRoute === "all" ? Object.keys(routes) : [currentRoute];
+  keys.forEach(routeKey => {
+    if (!routes[routeKey]) return;
+    routes[routeKey].stops.forEach((stop, idx) => {
+      combined.push({
+        ...stop,
+        _routeKey: routeKey,
+        _idx: idx,
+        _routeName: routes[routeKey].name
       });
     });
-    return combined;
-  }
-  return routes[currentRoute].stops.map((stop, idx) => ({ ...stop, _routeKey: currentRoute, _idx: idx, _routeName: routes[currentRoute].name }));
+  });
+  return combined;
 }
 
 function getFilteredStops() {
@@ -820,10 +824,10 @@ function getFilteredStops() {
   else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
   if (searchTerm) {
     const q = searchTerm.toLowerCase();
-    list = list.filter(s => 
-      s.place.toLowerCase().includes(q) || 
+    list = list.filter(s =>
+      (s.place || "").toLowerCase().includes(q) ||
       (s.notes && s.notes.toLowerCase().includes(q)) ||
-      s.account.toLowerCase().includes(q) ||
+      (s.account || "").toLowerCase().includes(q) ||
       (s._routeName && s._routeName.toLowerCase().includes(q))
     );
   }
@@ -835,17 +839,22 @@ function render() {
   const filtered = getFilteredStops();
   
   let html = "";
+  let lastRoute = null;
   filtered.forEach((stop) => {
     const routeKey = stop._routeKey || currentRoute;
-    const realIdx = stop._idx != null ? stop._idx : routes[routeKey].stops.indexOf(stop);
+    const realIdx = stop._idx != null ? stop._idx : 0;
+    if (currentRoute === "all" && stop._routeName !== lastRoute) {
+      lastRoute = stop._routeName;
+      html += `<div class="section-title">${stop._routeName}</div>`;
+    }
     const routeLabel = currentRoute === "all" ? ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName}</span>` : "";
     const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
     html += `
       <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}" data-route="${routeKey}">
         <div class="checkbox">${stop.done ? '✓' : ''}</div>
         <div class="stop-content">
-          <div class="account">${stop.account}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}${routeLabel}</div>
-          <div class="place">${stop.place}</div>
+          <div class="account">${stop.account || ""}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}${routeLabel}</div>
+          <div class="place">${stop.place || ""}</div>
           ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
           ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
           ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
@@ -862,6 +871,10 @@ function render() {
       </div>
     `;
   });
+
+  if (!html) {
+    html = `<div style="padding:20px; text-align:center; color:#666;">No stops to show.</div>`;
+  }
 
   container.innerHTML = html;
   renderSpecials();
