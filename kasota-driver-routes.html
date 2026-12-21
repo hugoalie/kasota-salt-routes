@@ -1,1 +1,1077 @@
-FULL_CONTENT_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kasota Salt • Driver Routes</title>
+<style>
+  :root {
+    --black: #111111;
+    --dark: #1a1a1a;
+    --red: #c8102e;
+    --red-dark: #9a0c22;
+    --white: #ffffff;
+    --gray: #f5f5f5;
+    --light-gray: #e8e8e8;
+    --success: #16a34a;
+    --warn: #f59e0b;
+    --border: #d0d0d0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    background: var(--gray);
+    color: var(--dark);
+    padding-bottom: 80px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%);
+    color: white;
+    padding: 16px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.3px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--red);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: white;
+  }
+  .subtitle { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+  .route-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  select, input, button {
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  select { background: white; min-width: 180px; }
+  .progress {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+  .controls {
+    padding: 12px 16px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 210px;
+    z-index: 90;
+  }
+  .search {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--black);
+    color: white;
+    border-color: var(--black);
+  }
+  .stops {
+    padding: 8px 16px 16px;
+  }
+  .stop {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border-left: 5px solid var(--red);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .stop.done {
+    opacity: 0.65;
+    border-left-color: var(--success);
+    background: #f0fdf4;
+  }
+  .stop.special {
+    border-left-color: var(--warn);
+  }
+  .checkbox {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--black);
+    border-radius: 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    font-size: 20px;
+    color: transparent;
+    transition: all 0.15s;
+  }
+  .stop.done .checkbox {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+  .stop-content { flex: 1; min-width: 0; }
+  .account {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--red-dark);
+    margin-bottom: 2px;
+  }
+  .place {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .notes {
+    font-size: 14px;
+    color: #444;
+    background: #fff5f5;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .amt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red-dark);
+    margin-top: 4px;
+  }
+  .driver-notes, .over-amt {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--red);
+  }
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #555;
+  }
+  .hidden { display: none; }
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .confirm-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 320px;
+    width: 90%;
+    text-align: center;
+  }
+  .confirm-box p { margin-bottom: 16px; font-size: 16px; }
+  .confirm-box button {
+    margin: 0 6px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .confirm-yes { background: var(--red); color: white; border: none; }
+  .confirm-no { background: #eee; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">K</div>
+    <div>
+      Kasota Salt
+      <div class="subtitle">Driver Routes</div>
+    </div>
+  </div>
+  <div class="route-bar">
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:160px;">
+      Route
+      <select id="routeSelect">
+        <option value="downtown">Downtown / 3rd Ave</option>
+        <option value="ne-mankato">NE Mankato</option>
+      </select>
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:120px;">
+      Driver
+      <select id="driverSelect">
+        <option value="Joey">Joey</option>
+        <option value="Trent">Trent</option>
+        <option value="Brian">Brian</option>
+        <option value="Tucker">Tucker</option>
+      </select>
+    </label>
+  </div>
+  <div class="route-bar" style="margin-top:8px;">
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px;">
+      Date
+      <input type="date" id="workDate" value="2026-12-17">
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
+      Start
+      <input type="time" id="startTime" value="06:00">
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
+      Stop
+      <input type="time" id="finishTime" value="14:00">
+    </label>
+  </div>
+  <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Joey • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 of 0 complete</div>
+  <button id="exportBtn" onclick="alert('Export is available as a downloadable Excel file below the app. In a full browser the button generates a CSV.');" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Day Report</button>
+</header>
+
+<div class="controls">
+  <input type="search" class="search" id="search" placeholder="Search stops…">
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="Tony Marble">Tony Marble</button>
+    <button class="filter-btn" data-filter="Caretakers">Caretakers</button>
+    <button class="filter-btn" data-filter="Dan May">Dan May</button>
+    <button class="filter-btn" data-filter="Nielsen">Nielsen</button>
+    <button class="filter-btn" data-filter="Drummer">Drummer</button>
+    <button class="filter-btn" data-filter="Chambers">Chambers</button>
+    <button class="filter-btn" data-filter="Yenish">Yenish</button>
+    <button class="filter-btn" data-filter="DMI">DMI</button>
+  </div>
+  <div class="filters" id="statusFilters" style="margin-top:8px;">
+    <button class="filter-btn active" data-status="all">All Status</button>
+    <button class="filter-btn" data-status="completed">Completed</button>
+    <button class="filter-btn" data-status="incomplete">Not Completed</button>
+  </div>
+</div>
+
+<div class="stops" id="stops"></div>
+<div id="specialStops"></div>
+
+<div id="confirmOverlay" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box">
+    <p>Are you sure you want to mark this as uncompleted?</p>
+    <button class="confirm-yes" id="confirmYes">Yes, uncheck</button>
+    <button class="confirm-no" id="confirmNo">Cancel</button>
+  </div>
+</div>
+
+<footer>
+  <span>Kasota Salt • Mankato</span>
+  <span id="footerProgress"></span>
+</footer>
+
+// Paste your Google Apps Script Web App URL here after deploying
+const REPORTING_URL = '';  // e.g. 'https://script.google.com/macros/s/XXXX/exec'
+
+async function reportToSheet(stop, extra = {}) {
+  if (!REPORTING_URL) return;
+  const payload = {
+    date: shiftState.date,
+    driver: shiftState.driver,
+    route: routes[currentRoute].name,
+    start: shiftState.start,
+    finish: shiftState.finish,
+    account: stop.account || '',
+    place: stop.place || '',
+    notes: stop.notes || '',
+    completed: !!stop.done,
+    completedAt: stop.completedAt || '',
+    overAmount: stop.overAmount || '',
+    driverNotes: stop.driverNotes || '',
+    savedComments: (stop.savedComments || []).join(' | '),
+    ...extra
+  };
+  try {
+    await fetch(REPORTING_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.log('Reporting failed (offline or URL not set)', e);
+  }
+}
+const routes = {
+  downtown: {
+    name: "Downtown / 3rd Ave",
+    driver: "Joey",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Riverfront Plaza", done: true },
+      { account: "Tony Marble", place: "Locale Brewing", done: true },
+      { account: "Tony Marble", place: "Salvation Army Riverfront", done: true },
+      { account: "Dan May", place: "Sinclair Flats - 210 Dewey Street" },
+      { account: "Dan May", place: "Lewis Lofts" },
+      { account: "Nielsen", place: "Children's Museum 224 Lamm Street", done: true },
+      { account: "Tony Marble", place: "MN DNR - Sibley Park", notes: "**Need access card**", done: true },
+      { account: "Caretakers", place: "YMCA", amt: "3/4" },
+      { account: "Dan May", place: "Laurels Campus (assisted living) - 700 James Ave" },
+      { account: "Caretakers", place: "Pleasant St. Clinic/Dental 530 W Pleasant" },
+      { account: "Caretakers", place: "Partners for Affordable Housing 101 Alhstrom Road" },
+      { account: "Tony Marble", place: "Public Safety Center 710 S Front Street", notes: "Ramp", done: true },
+      { account: "Tony Marble", place: "Smiles - Liberty Ventures", done: true },
+      { account: "Tony Marble", place: "Lot 38 - Warren Street", done: true },
+      { account: "Tony Marble", place: '"Profinium" Ramp City Center - 100 Warren St', notes: "Ramp", done: true },
+      { account: "Tony Marble", place: "Pub 500", done: true },
+      { account: "Tony Marble", place: "Cherry Street Ramp", notes: "Ramp", done: true },
+      { account: "Tony Marble", place: "Lot 4 Blue Bricks", done: true },
+      { account: "Tony Marble", place: "Mankato Place Lower Lot #5", done: true },
+      { account: "Tony Marble", place: "Mankato Place Ramp", notes: "Ramp", done: true },
+      { account: "Tony Marble", place: "Entertainment Alley", done: true },
+      { account: "Tony Marble", place: "Civic Center Plaza Lot", notes: "**Small lot in alley next to US Bank Ramp", done: true },
+      { account: "Tony Marble", place: "2nd Street Ramp - US Bank", notes: "Ramp", done: true },
+      { account: "Nielsen", place: "Vine 421 E Hickory Street", notes: "*2-Lots include Small lot on East side of building. Salt Heavy", amt: "SALT HEAVY" },
+      { account: "Tony Marble", place: "City Lot #7", notes: "*No Longer a ramp*", done: true },
+      { account: "Tony Marble", place: "Eide Bailey Ramp - 117 2nd Street", notes: "Ramp", done: true },
+      { account: "Caretakers", place: "Union Market 615 S Front Street", notes: "*Salt behind building*" },
+      { account: "Caretakers", place: 'Number "4" Building 124 E Walnut', done: true },
+      { account: "Tony Marble", place: "City Lot #8 - Loose Moose 119 S Front Street", done: true },
+      { account: "Dan May", place: "Walnut Towers - 105 Walnut Street" },
+      { account: "Tony Marble", place: "Civic Center (IGC, Loading Docks, Ballroom)", done: true },
+      { account: "Tony Marble", place: "Civic Center Alley", done: true },
+      { account: "Tony Marble", place: "Civic Center Ramp", notes: "Ramp", done: true },
+      { account: "Caretakers", place: "Depot", done: true },
+      { account: "Tony Marble", place: "Civic Center Suite Lot", done: true },
+      { account: "Dan May", place: "Grace Lutheran Church - 110 N 4th Street" },
+      { account: "Dan May", place: "Gus Johnson Plaza 413 N 4th Street" },
+      { account: "Caretakers", place: "Union Square 201 N Broad Street", done: true },
+      { account: "Caretakers", place: "Fischer Building 226 N Broad Street Life Plan Financial" },
+      { account: "Tony Marble", place: "Bridge Plaza 201 N Riverfront", done: true },
+      { account: "Tony Marble", place: "Travel Center Public Parking Lot #14", notes: "**Parking area between buildings", done: true },
+      { account: "Tony Marble", place: "Public Parking Lot #17", notes: "*Parking lot surrounding River City Quilts", done: true },
+      { account: "Caretakers", place: "Mogwai Collaborative 424 N Riverfront" },
+      { account: "Caretakers", place: "Eagles Club 708 N Riverfront Drive" },
+      { account: "Tony Marble", place: "Ramey Seed 1329 N Riverfront", notes: "*All around building. Access thru gate in back* Gate is dummy locked", done: true },
+      { account: "Tony Marble", place: "Old Town Plaza - City Lot #15", done: true },
+      { account: "Caretakers", place: "Hugo Building - 530 N Riverfront" },
+      { account: "Tony Marble", place: "City Lot #16", notes: "**Behind MN Iron & Metal", done: true },
+      { account: "Tony Marble", place: "Hubbard Office Building", notes: "**North & West side of Building**", done: true },
+      { account: "Caretakers", place: "Rooms & Rest Distribution 1831 N Riverfront Drive", done: true },
+      { account: "Caretakers", place: "C&S Supply", notes: "*Include supply lot across Street (2nd St)", done: true },
+      // Special Requests
+      { account: "Caretakers", place: "Blue Earth Library", done: true },
+      { account: "Caretakers", place: "St Marks Lutheran Church", done: true },
+      { account: "Caretakers", place: "Ordway Hills", done: true },
+      { account: "Caretakers", place: "Beyond Brink", done: true },
+      { account: "Caretakers", place: "Salvation Army mid field", done: true },
+      { account: "Caretakers", place: "Salvation Army", done: true },
+      { account: "Caretakers", place: "Ramey Seed", done: true }
+    ]
+  },
+  "ne-mankato": {
+    name: "NE Mankato",
+    driver: "Tucker",
+    stops: [
+      { account: "Caretakers", place: "Evergreen Trail", notes: "*Only When Requested by Caretakers*" },
+      { account: "Caretakers", place: "Aveyda Preserve - Roads (2 YDS)", notes: '*3" of Snow or More*' },
+      { account: "Caretakers", place: "TA Trucking", amt: "1/2" },
+      { account: "Caretakers", place: "Holiday Inn Express 2051 Adams Street", amt: "1" },
+      { account: "Chambers", place: "Hy-Vee Hilltop 2010 Adams", amt: "1 1/2" },
+      { account: "Caretakers", place: "Bomgaars", notes: "**Salt up to first set of islands. **Salt Service Road up to Round-a-bout. **Salt Service Road By 5 Guys" },
+      { account: "Caretakers", place: "Fed Ex Ground", notes: "*Gate Code: 653738115029# *Must Salt behind gate*" },
+      { account: "Caretakers", place: "Bolten & Menk 1960 Premier Drive", notes: "Light", done: true },
+      { account: "Caretakers", place: "Compeer Financial 1921 Premier Drive", done: true },
+      { account: "Caretakers", place: "Fontaine Twin Villas - Road on Fontaine Trail", done: true },
+      { account: "Drummer", place: "Menards 1771 Premier Drive", amt: "2 1/2" },
+      { account: "Yenish", place: "Motel 6 - 1731 Premier", notes: "*Don't Do Semi Parking or Under Carport*" },
+      { account: "Tony Marble", place: "Fire Station #2 1721 Augusta Drive" },
+      { account: "Caretakers", place: "Gary's shop & Driveway - 101 Country Club Drive", done: true },
+      { account: "Caretakers", place: "River Hill Pet Care Hospital 340 St. Andrews Drive" },
+      { account: "Caretakers", place: "Community Bank - St. Andrews", done: true },
+      { account: "Drummer", place: "Sam & Abe's Daycare - 160 St. Andrew Court", done: true },
+      { account: "Caretakers", place: "Birkholz Law 121 St. Andrews Court", done: true },
+      { account: "Drummer", place: "Bolder Tap 291 St. Andrews Drive", done: true },
+      { account: "Drummer", place: "DeGroods", notes: "salt lightly", done: true },
+      { account: "Caretakers", place: "Nesbit Insurance 115 St. Andrews Drive", done: true },
+      { account: "Drummer", place: "Drummer Strip Mall (cbd/chiro) 287 St. Andrews Drive Suite 200", done: true },
+      { account: "Drummer", place: "Garden Center 281 St. Andrews Drive", done: true },
+      { account: "Drummer", place: "Westwood Center 151 St. Andrews Drive Suite 710", amt: "1/2", done: true },
+      { account: "Drummer", place: "Roosevelt Commons 125 Roosevelt Circle", done: true },
+      { account: "DMI", place: "ADM" },
+      { account: "Caretakers", place: "Hubbard Feeds", amt: "2" },
+      { account: "Caretakers", place: "V-Tek 751 Summit Ave" },
+      { account: "Nielsen", place: "Pomp's Tire" },
+      { account: "Caretakers", place: "Jack Links", amt: "1", done: true },
+      { account: "Caretakers", place: "East Port", done: true }
+    ]
+  }
+};
+
+let currentRoute = "downtown";
+let currentFilter = "all";
+let currentStatus = "all";
+let searchTerm = "";
+let shiftState = {
+  driver: "Joey",
+  date: "2026-12-17",
+  start: "06:00",
+  finish: "14:00"
+};
+
+function formatTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${m.toString().padStart(2,"0")} ${ampm}`;
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const date = new Date(d + "T00:00:00");
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function updateShiftInfo() {
+  const info = `Driver: ${shiftState.driver} • ${formatDate(shiftState.date)} • ${formatTime(shiftState.start)} – ${formatTime(shiftState.finish)}`;
+  document.getElementById("shiftInfo").textContent = info;
+}
+
+function getStorageKey() {
+  const date = shiftState.date || "default";
+  const driver = shiftState.driver || "unknown";
+  const route = currentRoute || "downtown";
+  return `${date}|${driver}|${route}`;
+}
+
+function resetStopsToBlank() {
+  routes[currentRoute].stops.forEach(s => {
+    s.done = false;
+    s.completedAt = null;
+    s.overAmount = "";
+    s.driverNotes = "";
+    s.savedComments = [];
+  });
+}
+
+const originalJoey17thDone = routes.downtown.stops.map(s => !!s.done);
+const originalTucker16thDone = routes["ne-mankato"].stops.map(s => !!s.done);
+
+function applyOriginal17thStatus() {
+  routes.downtown.stops.forEach((s, i) => {
+    s.done = originalJoey17thDone[i] || false;
+    s.completedAt = s.done ? "2026-12-17T12:00:00.000Z" : null;
+    s.overAmount = "";
+    s.driverNotes = "";
+    s.savedComments = [];
+  });
+}
+
+function applyOriginal16thStatus() {
+  routes["ne-mankato"].stops.forEach((s, i) => {
+    s.done = originalTucker16thDone[i] || false;
+    s.completedAt = s.done ? "2026-12-16T12:00:00.000Z" : null;
+    s.overAmount = "";
+    s.driverNotes = "";
+    s.savedComments = [];
+  });
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const key = getStorageKey();
+    const dayData = allData[key] || null;
+
+    if (dayData && dayData.stops) {
+      routes[currentRoute].stops.forEach((s, i) => {
+        const savedStop = dayData.stops[i];
+        if (savedStop) {
+          s.done = !!savedStop.done;
+          s.completedAt = savedStop.completedAt || null;
+          s.overAmount = savedStop.overAmount || "";
+          s.driverNotes = savedStop.driverNotes || "";
+          s.savedComments = savedStop.savedComments || [];
+        } else {
+          s.done = false;
+          s.completedAt = null;
+          s.overAmount = "";
+          s.driverNotes = "";
+          s.savedComments = [];
+        }
+      });
+      specialStops = dayData.specials || [];
+    } else if (key === "2026-12-17|Joey|downtown" && !dayData) {
+      applyOriginal17thStatus();
+      specialStops = [];
+      setTimeout(() => saveState(), 0);
+    } else if (key === "2026-12-16|Tucker|ne-mankato" && !dayData) {
+      applyOriginal16thStatus();
+      specialStops = [];
+      setTimeout(() => saveState(), 0);
+    } else {
+      resetStopsToBlank();
+      specialStops = [];
+    }
+
+    if (dayData && dayData.shift) {
+      shiftState.start = dayData.shift.start || shiftState.start;
+      shiftState.finish = dayData.shift.finish || shiftState.finish;
+      document.getElementById("startTime").value = shiftState.start;
+      document.getElementById("finishTime").value = shiftState.finish;
+    }
+  } catch (e) {
+    if (getStorageKey() === "2026-12-17|Joey|downtown") {
+      applyOriginal17thStatus();
+    } else if (getStorageKey() === "2026-12-16|Tucker|ne-mankato") {
+      applyOriginal16thStatus();
+    } else {
+      resetStopsToBlank();
+    }
+  }
+  updateShiftInfo();
+}
+
+function saveState() {
+  try {
+    const saved = localStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const key = getStorageKey();
+
+    allData[key] = {
+      stops: routes[currentRoute].stops.map(s => ({
+        done: !!s.done,
+        completedAt: s.completedAt || null,
+        overAmount: s.overAmount || "",
+        driverNotes: s.driverNotes || "",
+        savedComments: s.savedComments || []
+      })),
+      specials: specialStops.map(s => ({
+        ...s,
+        savedComments: s.savedComments || []
+      })),
+      shift: {
+        start: shiftState.start,
+        finish: shiftState.finish
+      }
+    };
+
+    localStorage.setItem("kasota-routes", JSON.stringify(allData));
+  } catch (e) {
+    // localStorage unavailable
+  }
+}
+
+let specialStops = [];
+
+function renderSpecials() {
+  const container = document.getElementById("specialStops");
+  if (!container) return;
+  let html = `<div class="section-title">Special Stops / Extra Jobs</div>`;
+  specialStops.forEach((stop, i) => {
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop special ${stop.done ? 'done' : ''}" data-special="${i}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">Special</div>
+          <input class="special-place" type="text" placeholder="Job / location" value="${stop.place || ''}" data-special="${i}">
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-special="${i}" style="flex:1; margin:0;">
+            <button class="save-special-amt" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+            <input class="driver-notes" type="text" placeholder="Notes" value="" data-special="${i}" style="flex:1; margin:0;">
+            <button class="save-special-notes" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <button class="remove-special" data-special="${i}" style="margin-top:6px; padding:6px 10px; font-size:13px; background:#fee; border:1px solid #fcc; border-radius:6px; cursor:pointer;">Remove</button>
+        </div>
+      </div>
+    `;
+  });
+  html += `<button id="addSpecial" style="width:100%; padding:12px; margin-top:8px; background:var(--red); color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer;">+ Add Special Stop</button>`;
+  container.innerHTML = html;
+}
+
+function updateProgress() {
+  const stops = routes[currentRoute].stops.filter(s => !s.special || currentFilter === "special");
+  const visible = getFilteredStops();
+  const done = visible.filter(s => s.done).length;
+  const total = visible.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${done} of ${total} complete`;
+  document.getElementById("footerProgress").textContent = `${done}/${total}`;
+}
+
+function getFilteredStops() {
+  let list = routes[currentRoute].stops;
+  if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
+  if (currentStatus === "completed") list = list.filter(s => s.done);
+  else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
+  if (searchTerm) {
+    const q = searchTerm.toLowerCase();
+    list = list.filter(s => 
+      s.place.toLowerCase().includes(q) || 
+      (s.notes && s.notes.toLowerCase().includes(q)) ||
+      s.account.toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function render() {
+  const container = document.getElementById("stops");
+  const filtered = getFilteredStops();
+  const specials = routes[currentRoute].stops.filter(s => s.special);
+  
+  let html = "";
+  filtered.forEach((stop) => {
+    const realIdx = routes[currentRoute].stops.indexOf(stop);
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">${stop.account}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}</div>
+          <div class="place">${stop.place}</div>
+          ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
+          ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-idx="${realIdx}" style="flex:1; margin:0;">
+            <button class="save-amt" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+            <input class="driver-notes" type="text" placeholder="Driver notes" value="" data-idx="${realIdx}" style="flex:1; margin:0;">
+            <button class="save-notes" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  if (currentFilter === "all" && !searchTerm) {
+    html += `<div class="section-title">Special Requests / Extra</div>`;
+    specials.forEach(stop => {
+      const realIdx = routes[currentRoute].stops.indexOf(stop);
+      const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+      html += `
+        <div class="stop special ${stop.done ? 'done' : ''}" data-idx="${realIdx}">
+          <div class="checkbox">${stop.done ? '✓' : ''}</div>
+          <div class="stop-content">
+            <div class="account">Special</div>
+            <div class="place">${stop.place}</div>
+            ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+            <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+              <input class="over-amt" type="text" placeholder="Amount over standard" value="${stop.overAmount || ''}" data-idx="${realIdx}" style="flex:1; margin:0;">
+              <button class="save-fields" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+              <input class="driver-notes" type="text" placeholder="Driver notes" value="${stop.driverNotes || ''}" data-idx="${realIdx}" style="flex:1; margin:0;">
+              <button class="save-fields" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  container.innerHTML = html;
+  updateProgress();
+  renderSpecials();
+}
+
+let pendingUncheck = null;
+
+function showConfirm(onYes) {
+  pendingUncheck = onYes;
+  document.getElementById("confirmOverlay").style.display = "flex";
+}
+
+function hideConfirm() {
+  pendingUncheck = null;
+  document.getElementById("confirmOverlay").style.display = "none";
+}
+
+document.getElementById("confirmYes").addEventListener("click", () => {
+  if (pendingUncheck) pendingUncheck();
+  hideConfirm();
+});
+
+document.getElementById("confirmNo").addEventListener("click", hideConfirm);
+
+document.getElementById("stops").addEventListener("click", e => {
+  const saveAmt = e.target.closest(".save-amt");
+  if (saveAmt) {
+    const idx = parseInt(saveAmt.dataset.idx);
+    const stop = routes[currentRoute].stops[idx];
+    if (!stop) return;
+    const input = saveAmt.parentElement.querySelector(".over-amt");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!stop.savedComments) stop.savedComments = [];
+      stop.savedComments.push("Amount over standard: " + val);
+      stop.overAmount = (stop.overAmount ? stop.overAmount + "; " : "") + val;
+      input.value = "";
+      saveState();
+      reportToSheet(stop);
+      render();
+    }
+    return;
+  }
+
+  const saveNotes = e.target.closest(".save-notes");
+  if (saveNotes) {
+    const idx = parseInt(saveNotes.dataset.idx);
+    const stop = routes[currentRoute].stops[idx];
+    if (!stop) return;
+    const input = saveNotes.parentElement.querySelector(".driver-notes");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!stop.savedComments) stop.savedComments = [];
+      stop.savedComments.push(val);
+      stop.driverNotes = (stop.driverNotes ? stop.driverNotes + "; " : "") + val;
+      input.value = "";
+      saveState();
+      reportToSheet(stop);
+      render();
+    }
+    return;
+  }
+
+  const checkbox = e.target.closest(".checkbox");
+  if (!checkbox) return;
+  const stopEl = checkbox.closest(".stop");
+  if (!stopEl) return;
+  const idx = parseInt(stopEl.dataset.idx);
+  const stop = routes[currentRoute].stops[idx];
+  if (!stop) return;
+
+  const doUncheck = () => {
+    stop.done = false;
+    stop.completedAt = null;
+    saveState();
+    render();
+  };
+
+  if (stop.done) {
+    showConfirm(doUncheck);
+  } else {
+    stop.done = true;
+    stop.completedAt = new Date().toISOString();
+    saveState();
+    reportToSheet(stop);
+    render();
+  }
+});
+
+document.getElementById("stops").addEventListener("input", e => {
+  // Amount and notes are saved only when the ✓ button is tapped
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  render();
+});
+
+document.getElementById("filters").addEventListener("click", e => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll("#filters .filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentFilter = e.target.dataset.filter;
+  render();
+});
+
+document.getElementById("statusFilters").addEventListener("click", e => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll("#statusFilters .filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentStatus = e.target.dataset.status;
+  render();
+});
+
+document.getElementById("routeSelect").addEventListener("change", e => {
+  currentRoute = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("driverSelect").addEventListener("change", e => {
+  shiftState.driver = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("workDate").addEventListener("change", e => {
+  shiftState.date = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("startTime").addEventListener("change", e => {
+  shiftState.start = e.target.value;
+  updateShiftInfo();
+  saveState();
+});
+
+document.getElementById("finishTime").addEventListener("change", e => {
+  shiftState.finish = e.target.value;
+  updateShiftInfo();
+  saveState();
+});
+
+document.getElementById("specialStops").addEventListener("click", e => {
+  const saveAmt = e.target.closest(".save-special-amt");
+  if (saveAmt) {
+    const i = parseInt(saveAmt.dataset.special);
+    if (!specialStops[i]) return;
+    const input = saveAmt.parentElement.querySelector(".over-amt");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
+      specialStops[i].savedComments.push("Amount over standard: " + val);
+      specialStops[i].overAmount = (specialStops[i].overAmount ? specialStops[i].overAmount + "; " : "") + val;
+      saveState();
+      renderSpecials();
+    }
+    return;
+  }
+
+  const saveNotes = e.target.closest(".save-special-notes");
+  if (saveNotes) {
+    const i = parseInt(saveNotes.dataset.special);
+    if (!specialStops[i]) return;
+    const input = saveNotes.parentElement.querySelector(".driver-notes");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
+      specialStops[i].savedComments.push(val);
+      specialStops[i].driverNotes = (specialStops[i].driverNotes ? specialStops[i].driverNotes + "; " : "") + val;
+      saveState();
+      renderSpecials();
+    }
+    return;
+  }
+
+  const addBtn = e.target.closest("#addSpecial");
+  if (addBtn) {
+    specialStops.push({ place: "", done: false, completedAt: null, overAmount: "", driverNotes: "" });
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const removeBtn = e.target.closest(".remove-special");
+  if (removeBtn) {
+    const i = parseInt(removeBtn.dataset.special);
+    specialStops.splice(i, 1);
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const checkbox = e.target.closest(".checkbox");
+  if (checkbox) {
+    const stopEl = checkbox.closest(".stop");
+    const i = parseInt(stopEl.dataset.special);
+    if (specialStops[i]) {
+      const doUncheck = () => {
+        specialStops[i].done = false;
+        specialStops[i].completedAt = null;
+        saveState();
+        renderSpecials();
+      };
+      if (specialStops[i].done) {
+        showConfirm(doUncheck);
+      } else {
+        specialStops[i].done = true;
+        specialStops[i].completedAt = new Date().toISOString();
+        saveState();
+        renderSpecials();
+      }
+    }
+  }
+});
+
+document.getElementById("specialStops").addEventListener("input", e => {
+  // Special fields are saved when the ✓ button is tapped
+});
+
+const exportBtn = document.getElementById("exportBtn");
+if (exportBtn) {
+  exportBtn.addEventListener("click", exportDayReport);
+} else {
+  console.error("Export button not found");
+}
+
+function exportDayReport() {
+  alert("Generating report...");
+  const rows = [];
+
+  rows.push(["Kasota Salt - Driver Day Report"]);
+  rows.push([]);
+  rows.push(["Driver", shiftState.driver]);
+  rows.push(["Date", shiftState.date]);
+  rows.push(["Start", shiftState.start]);
+  rows.push(["Finish", shiftState.finish]);
+  rows.push([]);
+  rows.push(["Account", "Place / Job", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes"]);
+
+  routes[currentRoute].stops.forEach(s => {
+    rows.push([
+      s.account || "",
+      s.place || "",
+      s.notes || "",
+      s.done ? "Yes" : "No",
+      s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
+      s.overAmount || "",
+      s.driverNotes || ""
+    ]);
+  });
+
+  if (specialStops.length) {
+    rows.push([]);
+    rows.push(["SPECIAL STOPS / EXTRA JOBS"]);
+    specialStops.forEach(s => {
+      rows.push([
+        "Special",
+        s.place || "",
+        "",
+        s.done ? "Yes" : "No",
+        s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
+        s.overAmount || "",
+        s.driverNotes || ""
+      ]);
+    });
+  }
+
+  const csv = rows.map(row =>
+    row.map(cell => {
+      const str = String(cell == null ? "" : cell);
+      return str.includes(",") || str.includes('"') || str.includes("\n")
+        ? '"' + str.replace(/"/g, '""') + '"'
+        : str;
+    }).join(",")
+  ).join("\n");
+
+  const filename = `Kasota_Salt_${shiftState.driver}_${shiftState.date}.csv`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+  // Try standard download
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+    alert("Report downloaded: " + filename + "\n\nIf it didn't open automatically, check your downloads folder.");
+  } catch (e) {
+    // Fallback: open in new window
+    const dataUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+    window.open(dataUri, "_blank");
+  }
+}
+
+try {
+  loadState();
+  render();
+} catch (err) {
+  console.error(err);
+  alert("App startup error: " + (err.message || err));
+}
+</script>
+</body>
+</html>
