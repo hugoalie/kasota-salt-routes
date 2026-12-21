@@ -312,7 +312,7 @@
   <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Joey • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
   <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
   <div class="progress-text" id="progressText">0 of 0 complete</div>
-  <button id="exportBtn" onclick="alert('Export is available as a downloadable Excel file below the app. In a full browser the button generates a CSV.');" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Day Report</button>
+  <button id="exportBtn" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Report</button>
 </header>
 
 <div class="controls">
@@ -338,7 +338,39 @@
 <div class="stops" id="stops"></div>
 <div id="specialStops"></div>
 
-<div id="confirmOverlay" class="confirm-overlay" style="display:none;">
+<div id="exportOverlay" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box" style="text-align:left; max-width:360px;">
+    <p style="font-weight:700; font-size:17px; margin-bottom:12px;">Export Report</p>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Date From
+      <input type="date" id="exportDateFrom" style="width:100%; margin-top:4px;">
+    </label>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Date To
+      <input type="date" id="exportDateTo" style="width:100%; margin-top:4px;">
+    </label>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Driver
+      <select id="exportDriver" style="width:100%; margin-top:4px;">
+        <option value="all">All Drivers</option>
+        <option value="Joey">Joey</option>
+        <option value="Tucker">Tucker</option>
+      </select>
+    </label>
+    <label style="display:block; margin-bottom:14px; font-size:14px;">
+      Route
+      <select id="exportRoute" style="width:100%; margin-top:4px;">
+        <option value="all">All Routes</option>
+        <option value="downtown">Downtown / 3rd Ave</option>
+        <option value="ne-mankato">NE Mankato</option>
+      </select>
+    </label>
+    <div style="text-align:center;">
+      <button class="confirm-yes" id="exportGo">Export</button>
+      <button class="confirm-no" id="exportCancel">Cancel</button>
+    </div>
+  </div>
+</div>
   <div class="confirm-box">
     <p>Are you sure you want to mark this as uncompleted?</p>
     <button class="confirm-yes" id="confirmYes">Yes, uncheck</button>
@@ -985,50 +1017,71 @@ document.getElementById("specialStops").addEventListener("input", e => {
 
 const exportBtn = document.getElementById("exportBtn");
 if (exportBtn) {
-  exportBtn.addEventListener("click", exportDayReport);
-} else {
-  console.error("Export button not found");
-}
-
-function exportDayReport() {
-  alert("Generating report...");
-  const rows = [];
-
-  rows.push(["Kasota Salt - Driver Day Report"]);
-  rows.push([]);
-  rows.push(["Driver", shiftState.driver]);
-  rows.push(["Date", shiftState.date]);
-  rows.push(["Start", shiftState.start]);
-  rows.push(["Finish", shiftState.finish]);
-  rows.push([]);
-  rows.push(["Account", "Place / Job", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes"]);
-
-  routes[currentRoute].stops.forEach(s => {
-    rows.push([
-      s.account || "",
-      s.place || "",
-      s.notes || "",
-      s.done ? "Yes" : "No",
-      s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
-      s.overAmount || "",
-      s.driverNotes || ""
-    ]);
+  exportBtn.addEventListener("click", () => {
+    const today = shiftState.date || new Date().toISOString().slice(0,10);
+    document.getElementById("exportDateFrom").value = today;
+    document.getElementById("exportDateTo").value = today;
+    document.getElementById("exportDriver").value = shiftState.driver || "all";
+    document.getElementById("exportRoute").value = currentRoute || "all";
+    document.getElementById("exportOverlay").style.display = "flex";
   });
+}
+document.getElementById("exportCancel").addEventListener("click", () => {
+  document.getElementById("exportOverlay").style.display = "none";
+});
+document.getElementById("exportGo").addEventListener("click", runExport);
 
-  if (specialStops.length) {
-    rows.push([]);
-    rows.push(["SPECIAL STOPS / EXTRA JOBS"]);
-    specialStops.forEach(s => {
+function runExport() {
+  const from = document.getElementById("exportDateFrom").value;
+  const to = document.getElementById("exportDateTo").value;
+  const driverFilter = document.getElementById("exportDriver").value;
+  const routeFilter = document.getElementById("exportRoute").value;
+  document.getElementById("exportOverlay").style.display = "none";
+
+  let allData = {};
+  try {
+    allData = JSON.parse(localStorage.getItem("kasota-routes") || "{}");
+  } catch (e) { allData = {}; }
+
+  const rows = [];
+  rows.push(["Kasota Salt - Report"]);
+  rows.push(["Generated", new Date().toLocaleString()]);
+  rows.push(["Date From", from || "any"]);
+  rows.push(["Date To", to || "any"]);
+  rows.push(["Driver Filter", driverFilter]);
+  rows.push(["Route Filter", routeFilter]);
+  rows.push([]);
+  rows.push(["Date", "Driver", "Route", "Account", "Place", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments"]);
+
+  Object.keys(allData).forEach(key => {
+    const parts = key.split("|");
+    if (parts.length < 3) return;
+    const [date, driver, routeKey] = parts;
+    if (from && date < from) return;
+    if (to && date > to) return;
+    if (driverFilter !== "all" && driver !== driverFilter) return;
+    if (routeFilter !== "all" && routeKey !== routeFilter) return;
+
+    const day = allData[key];
+    const routeName = (routes[routeKey] && routes[routeKey].name) || routeKey;
+    (day.stops || []).forEach(s => {
       rows.push([
-        "Special",
+        date,
+        driver,
+        routeName,
+        s.account || "",
         s.place || "",
-        "",
         s.done ? "Yes" : "No",
         s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
         s.overAmount || "",
-        s.driverNotes || ""
+        s.driverNotes || "",
+        (s.savedComments || []).join(" | ")
       ]);
     });
+  });
+
+  if (rows.length <= 9) {
+    rows.push(["No data found for the selected filters."]);
   }
 
   const csv = rows.map(row =>
@@ -1040,10 +1093,8 @@ function exportDayReport() {
     }).join(",")
   ).join("\n");
 
-  const filename = `Kasota_Salt_${shiftState.driver}_${shiftState.date}.csv`;
+  const filename = `Kasota_Salt_Report_${from || "all"}_to_${to || "all"}.csv`;
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-
-  // Try standard download
   try {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1056,11 +1107,9 @@ function exportDayReport() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 100);
-    alert("Report downloaded: " + filename + "\n\nIf it didn't open automatically, check your downloads folder.");
+    alert("Report downloaded: " + filename);
   } catch (e) {
-    // Fallback: open in new window
-    const dataUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-    window.open(dataUri, "_blank");
+    window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
   }
 }
 
