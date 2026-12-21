@@ -285,6 +285,7 @@
     <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:160px;">
       Route
       <select id="routeSelect">
+        <option value="all">All Routes</option>
         <option value="downtown">Downtown / 3rd Ave</option>
         <option value="ne-mankato">NE Mankato</option>
         <option value="north-mankato">North Mankato</option>
@@ -407,7 +408,7 @@ async function reportToSheet(stop, extra = {}) {
   const payload = {
     date: shiftState.date,
     driver: shiftState.driver,
-    route: routes[currentRoute].name,
+    route: (routes[currentRoute] && routes[currentRoute].name) || currentRoute,
     start: shiftState.start,
     finish: shiftState.finish,
     account: stop.account || '',
@@ -668,6 +669,8 @@ function getStorageKey() {
 }
 
 function resetStopsToBlank() {
+  if (currentRoute === "all") return;
+  if (!routes[currentRoute]) return;
   routes[currentRoute].stops.forEach(s => {
     s.done = false;
     s.completedAt = null;
@@ -678,6 +681,10 @@ function resetStopsToBlank() {
 }
 
 function loadState() {
+  if (currentRoute === "all") {
+    updateShiftInfo();
+    return;
+  }
   try {
     const saved = localStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
@@ -720,6 +727,7 @@ function loadState() {
 }
 
 function saveState() {
+  if (currentRoute === "all") return;
   try {
     const saved = localStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
@@ -783,7 +791,6 @@ function renderSpecials() {
 }
 
 function updateProgress() {
-  const stops = routes[currentRoute].stops.filter(s => !s.special || currentFilter === "special");
   const visible = getFilteredStops();
   const done = visible.filter(s => s.done).length;
   const total = visible.length;
@@ -793,8 +800,21 @@ function updateProgress() {
   document.getElementById("footerProgress").textContent = `${done}/${total}`;
 }
 
+function getAllStops() {
+  if (currentRoute === "all") {
+    const combined = [];
+    Object.keys(routes).forEach(routeKey => {
+      routes[routeKey].stops.forEach((stop, idx) => {
+        combined.push({ ...stop, _routeKey: routeKey, _idx: idx, _routeName: routes[routeKey].name });
+      });
+    });
+    return combined;
+  }
+  return routes[currentRoute].stops.map((stop, idx) => ({ ...stop, _routeKey: currentRoute, _idx: idx, _routeName: routes[currentRoute].name }));
+}
+
 function getFilteredStops() {
-  let list = routes[currentRoute].stops;
+  let list = getAllStops();
   if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
   if (currentStatus === "completed") list = list.filter(s => s.done);
   else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
@@ -803,7 +823,8 @@ function getFilteredStops() {
     list = list.filter(s => 
       s.place.toLowerCase().includes(q) || 
       (s.notes && s.notes.toLowerCase().includes(q)) ||
-      s.account.toLowerCase().includes(q)
+      s.account.toLowerCase().includes(q) ||
+      (s._routeName && s._routeName.toLowerCase().includes(q))
     );
   }
   return list;
@@ -812,64 +833,39 @@ function getFilteredStops() {
 function render() {
   const container = document.getElementById("stops");
   const filtered = getFilteredStops();
-  const specials = routes[currentRoute].stops.filter(s => s.special);
   
   let html = "";
   filtered.forEach((stop) => {
-    const realIdx = routes[currentRoute].stops.indexOf(stop);
+    const routeKey = stop._routeKey || currentRoute;
+    const realIdx = stop._idx != null ? stop._idx : routes[routeKey].stops.indexOf(stop);
+    const routeLabel = currentRoute === "all" ? ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName}</span>` : "";
     const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
     html += `
-      <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}">
+      <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}" data-route="${routeKey}">
         <div class="checkbox">${stop.done ? '✓' : ''}</div>
         <div class="stop-content">
-          <div class="account">${stop.account}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}</div>
+          <div class="account">${stop.account}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}${routeLabel}</div>
           <div class="place">${stop.place}</div>
           ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
           ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
           ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
           ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
           <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
-            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-idx="${realIdx}" style="flex:1; margin:0;">
-            <button class="save-amt" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
+            <button class="save-amt" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
           </div>
           <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
-            <input class="driver-notes" type="text" placeholder="Driver notes" value="" data-idx="${realIdx}" style="flex:1; margin:0;">
-            <button class="save-notes" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+            <input class="driver-notes" type="text" placeholder="Driver notes" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
+            <button class="save-notes" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
           </div>
         </div>
       </div>
     `;
   });
 
-  if (currentFilter === "all" && !searchTerm) {
-    html += `<div class="section-title">Special Requests / Extra</div>`;
-    specials.forEach(stop => {
-      const realIdx = routes[currentRoute].stops.indexOf(stop);
-      const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
-      html += `
-        <div class="stop special ${stop.done ? 'done' : ''}" data-idx="${realIdx}">
-          <div class="checkbox">${stop.done ? '✓' : ''}</div>
-          <div class="stop-content">
-            <div class="account">Special</div>
-            <div class="place">${stop.place}</div>
-            ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
-            <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
-              <input class="over-amt" type="text" placeholder="Amount over standard" value="${stop.overAmount || ''}" data-idx="${realIdx}" style="flex:1; margin:0;">
-              <button class="save-fields" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-            </div>
-            <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
-              <input class="driver-notes" type="text" placeholder="Driver notes" value="${stop.driverNotes || ''}" data-idx="${realIdx}" style="flex:1; margin:0;">
-              <button class="save-fields" data-idx="${realIdx}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-            </div>
-          </div>
-        </div>
-      `;
-    });
-  }
-
   container.innerHTML = html;
-  updateProgress();
   renderSpecials();
+  updateProgress();
 }
 
 let pendingUncheck = null;
@@ -895,7 +891,8 @@ document.getElementById("stops").addEventListener("click", e => {
   const saveAmt = e.target.closest(".save-amt");
   if (saveAmt) {
     const idx = parseInt(saveAmt.dataset.idx);
-    const stop = routes[currentRoute].stops[idx];
+    const routeKey = saveAmt.dataset.route || currentRoute;
+    const stop = routes[routeKey] && routes[routeKey].stops[idx];
     if (!stop) return;
     const input = saveAmt.parentElement.querySelector(".over-amt");
     const val = (input.value || "").trim();
@@ -914,7 +911,8 @@ document.getElementById("stops").addEventListener("click", e => {
   const saveNotes = e.target.closest(".save-notes");
   if (saveNotes) {
     const idx = parseInt(saveNotes.dataset.idx);
-    const stop = routes[currentRoute].stops[idx];
+    const routeKey = saveNotes.dataset.route || currentRoute;
+    const stop = routes[routeKey] && routes[routeKey].stops[idx];
     if (!stop) return;
     const input = saveNotes.parentElement.querySelector(".driver-notes");
     const val = (input.value || "").trim();
@@ -935,7 +933,8 @@ document.getElementById("stops").addEventListener("click", e => {
   const stopEl = checkbox.closest(".stop");
   if (!stopEl) return;
   const idx = parseInt(stopEl.dataset.idx);
-  const stop = routes[currentRoute].stops[idx];
+  const routeKey = stopEl.dataset.route || currentRoute;
+  const stop = routes[routeKey] && routes[routeKey].stops[idx];
   if (!stop) return;
 
   const doUncheck = () => {
