@@ -406,6 +406,28 @@
 </footer>
 
 <script>
+// Safe storage that works even when localStorage is blocked (sandboxed preview)
+const safeStorage = {
+  _mem: {},
+  getItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return this._mem[key] || null; }
+  },
+  setItem(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) { this._mem[key] = val; }
+  },
+  removeItem(key) {
+    try { localStorage.removeItem(key); } catch (e) { delete this._mem[key]; }
+  }
+};
+
+// One-time clear of old test data
+try {
+  if (!safeStorage.getItem("kasota-cleared-v3")) {
+    safeStorage.removeItem("kasota-routes");
+    safeStorage.setItem("kasota-cleared-v3", "1");
+  }
+} catch (e) {}
+
 // Paste your Google Apps Script Web App URL here after deploying
 const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-n2AaWijcx2h-n0dTudGES16K5tBpX5yfl_eXM0aDjEUWOvGVz_zg/exec';
 
@@ -692,7 +714,7 @@ function loadState() {
     return;
   }
   try {
-    const saved = localStorage.getItem("kasota-routes");
+    const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
     const key = getStorageKey();
     const dayData = allData[key] || null;
@@ -735,7 +757,7 @@ function loadState() {
 function saveState() {
   if (currentRoute === "all") return;
   try {
-    const saved = localStorage.getItem("kasota-routes");
+    const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
     const key = getStorageKey();
 
@@ -757,7 +779,7 @@ function saveState() {
       }
     };
 
-    localStorage.setItem("kasota-routes", JSON.stringify(allData));
+    safeStorage.setItem("kasota-routes", JSON.stringify(allData));
   } catch (e) {
     // localStorage unavailable
   }
@@ -1144,7 +1166,7 @@ function runExport() {
 
   let allData = {};
   try {
-    allData = JSON.parse(localStorage.getItem("kasota-routes") || "{}");
+    allData = JSON.parse(safeStorage.getItem("kasota-routes") || "{}");
   } catch (e) { allData = {}; }
 
   const rows = [];
@@ -1221,11 +1243,6 @@ function runExport() {
 }
 
 try {
-  // One-time clear of old test data
-  if (!localStorage.getItem("kasota-cleared-v3")) {
-    localStorage.removeItem("kasota-routes");
-    localStorage.setItem("kasota-cleared-v3", "1");
-  }
   loadState();
   render();
 } catch (err) {
