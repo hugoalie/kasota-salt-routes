@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kasota Salt • Driver Routes (Demo)</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<style>
+  :root {
+    --black: #111111;
+    --dark: #1a1a1a;
+    --red: #c8102e;
+    --red-dark: #9a0c22;
+    --white: #ffffff;
+    --gray: #f5f5f5;
+    --light-gray: #e8e8e8;
+    --success: #16a34a;
+    --warn: #f59e0b;
+    --border: #d0d0d0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    background: var(--gray);
+    color: var(--dark);
+    padding-bottom: 80px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%);
+    color: white;
+    padding: 16px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.3px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--red);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: white;
+  }
+  .subtitle { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+  .route-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  select, input, button {
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  select { background: white; min-width: 180px; }
+  .progress {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+  .controls {
+    padding: 12px 16px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 210px;
+    z-index: 90;
+  }
+  .search {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--black);
+    color: white;
+    border-color: var(--black);
+  }
+  .stops {
+    padding: 8px 16px 16px;
+  }
+  .stop {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border-left: 5px solid var(--red);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .stop.done {
+    opacity: 0.65;
+    border-left-color: var(--success);
+    background: #f0fdf4;
+  }
+  .stop.special {
+    border-left-color: var(--warn);
+  }
+  .checkbox {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--black);
+    border-radius: 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    font-size: 20px;
+    color: transparent;
+    transition: all 0.15s;
+  }
+  .stop.done .checkbox {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+  .stop-content { flex: 1; min-width: 0; }
+  .account {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--red-dark);
+    margin-bottom: 2px;
+  }
+  .place {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .notes {
+    font-size: 14px;
+    color: #444;
+    background: #fff5f5;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .amt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red-dark);
+    margin-top: 4px;
+  }
+  .driver-notes, .over-amt {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--red);
+  }
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #555;
+  }
+  .hidden { display: none; }
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .confirm-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 320px;
+    width: 90%;
+    text-align: center;
+  }
+  .confirm-box p { margin-bottom: 16px; font-size: 16px; }
+  .confirm-box button {
+    margin: 0 6px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .confirm-yes { background: var(--red); color: white; border: none; }
+  .confirm-no { background: #eee; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">K</div>
+    <div>
+      Kasota Salt
+      <div class="subtitle">Driver Routes</div>
+    </div>
+  </div>
+  <div class="route-bar">
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:160px;">
+      Route
+      <select id="routeSelect">
+        <option value="all" selected>All Routes</option>
+        <option value="downtown">Downtown / 3rd Ave</option>
+        <option value="ne-mankato">NE Mankato</option>
+        <option value="north-mankato">North Mankato</option>
+        <option value="madison">Madison Ave</option>
+        <option value="lake-crystal">Lake Crystal / St. Peter</option>
+      </select>
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:120px;">
+      Driver
+      <select id="driverSelect">
+        <option value="Jamison">Jamison</option>
+        <option value="Joey B">Joey B</option>
+        <option value="Nick E">Nick E</option>
+        <option value="Nolan">Nolan</option>
+        <option value="Tim Fuller">Tim Fuller</option>
+        <option value="Tucker N">Tucker N</option>
+        <option value="Tyler A">Tyler A</option>
+        <option value="Wyatt">Wyatt</option>
+      </select>
+    </label>
+  </div>
+  <div class="route-bar" style="margin-top:8px;">
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px;">
+      Date
+      <input type="date" id="workDate" value="2026-12-17">
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
+      Start
+      <input type="time" id="startTime" value="06:00">
+    </label>
+    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
+      Stop
+      <input type="time" id="finishTime" value="14:00">
+    </label>
+  </div>
+  <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Jamison • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 of 0 complete</div>
+  <button id="exportBtn" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Report</button>
+</header>
+
+<div class="controls">
+  <input type="search" class="search" id="search" placeholder="Search stops…">
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="Tony Marble">Tony Marble</button>
+    <button class="filter-btn" data-filter="Caretakers">Caretakers</button>
+    <button class="filter-btn" data-filter="Dan May">Dan May</button>
+    <button class="filter-btn" data-filter="Nielsen">Nielsen</button>
+    <button class="filter-btn" data-filter="Drummer">Drummer</button>
+    <button class="filter-btn" data-filter="Chambers">Chambers</button>
+    <button class="filter-btn" data-filter="Yenish">Yenish</button>
+    <button class="filter-btn" data-filter="DMI">DMI</button>
+  </div>
+  <div class="filters" id="statusFilters" style="margin-top:8px;">
+    <button class="filter-btn active" data-status="all">All Status</button>
+    <button class="filter-btn" data-status="completed">Completed</button>
+    <button class="filter-btn" data-status="incomplete">Not Completed</button>
+  </div>
+</div>
+
+<div class="stops" id="stops"></div>
+<div id="specialStops"></div>
+
+<div id="exportOverlay" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box" style="text-align:left; max-width:360px;">
+    <p style="font-weight:700; font-size:17px; margin-bottom:12px;">Export Report</p>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Date From
+      <input type="date" id="exportDateFrom" style="width:100%; margin-top:4px;">
+    </label>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Date To
+      <input type="date" id="exportDateTo" style="width:100%; margin-top:4px;">
+    </label>
+    <label style="display:block; margin-bottom:8px; font-size:14px;">
+      Driver
+      <select id="exportDriver" style="width:100%; margin-top:4px;">
+        <option value="all">All Drivers</option>
+        <option value="Joey">Joey</option>
+        <option value="Tucker">Tucker</option>
+      </select>
+    </label>
+    <label style="display:block; margin-bottom:14px; font-size:14px;">
+      Route
+      <select id="exportRoute" style="width:100%; margin-top:4px;">
+        <option value="all">All Routes</option>
+        <option value="downtown">Downtown / 3rd Ave</option>
+        <option value="lake-crystal">Lake Crystal / St. Peter</option>
+        <option value="madison">Madison Ave</option>
+        <option value="ne-mankato">NE Mankato</option>
+        <option value="north-mankato">North Mankato</option>
+      </select>
+    </label>
+    <div style="text-align:center;">
+      <button class="confirm-yes" id="exportGo">Export</button>
+      <button class="confirm-no" id="exportCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="confirmOverlay" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box">
+    <p>Are you sure you want to mark this as uncompleted?</p>
+    <button class="confirm-yes" id="confirmYes">Yes, uncheck</button>
+    <button class="confirm-no" id="confirmNo">Cancel</button>
+  </div>
+</div>
+
+<footer>
+  <span>Kasota Salt • Mankato</span>
+  <span id="footerProgress"></span>
+</footer>
+
+<script>
+// Paste your Google Apps Script Web App URL here after deploying
+const REPORTING_URL = '';  // Demo mode - no Google Sheets
+
+async function reportToSheet(stop, extra = {}) {
+  if (!REPORTING_URL) return;
+  const payload = {
+    date: shiftState.date,
+    driver: shiftState.driver,
+    route: (routes[currentRoute] && routes[currentRoute].name) || currentRoute,
+    start: shiftState.start,
+    finish: shiftState.finish,
+    account: stop.account || '',
+    place: stop.place || '',
+    notes: stop.notes || '',
+    completed: !!stop.done,
+    completedAt: stop.completedAt || '',
+    overAmount: stop.overAmount || '',
+    driverNotes: stop.driverNotes || '',
+    savedComments: (stop.savedComments || []).join(' | '),
+    ...extra
+  };
+  try {
+    await fetch(REPORTING_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.log('Reporting failed (offline or URL not set)', e);
+  }
+}
+const routes = {
+  downtown: {
+    name: "Downtown / 3rd Ave",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Riverfront Plaza" },
+      { account: "Tony Marble", place: "Locale Brewing" },
+      { account: "Caretakers", place: "Salvation Army Riverfront" },
+      { account: "Dan May", place: "Sinclair Flats - 210 Dewey Street" },
+      { account: "Dan May", place: "Lewis Lofts" },
+      { account: "Nielsen", place: "Children's Museum 224 Lamm Street" },
+      { account: "Tony Marble", place: "MN DNR - Sibley Park", notes: "**Need access card**" },
+      { account: "Caretakers", place: "YMCA" },
+      { account: "Dan May", place: "Laurels Campus (assisted living) - 700 James Ave" },
+      { account: "Tony Marble", place: "Public Safety Center 710 S Front Street", notes: "Ramp" },
+      { account: "Tony Marble", place: "Smiles - Liberty Ventures" },
+      { account: "Tony Marble", place: "Lot 38 - Warren Street" },
+      { account: "Tony Marble", place: '"Profinium" Ramp City Center - 100 Warren St', notes: "Ramp" },
+      { account: "Tony Marble", place: "Pub 500" },
+      { account: "Tony Marble", place: "Cherry Street Ramp", notes: "Ramp" },
+      { account: "Tony Marble", place: "Lot 4 Blue Bricks" },
+      { account: "Tony Marble", place: "Mankato Place Lower Lot #5" },
+      { account: "Tony Marble", place: "Mankato Place Ramp", notes: "Ramp" },
+      { account: "Tony Marble", place: "Entertainment Alley" },
+      { account: "Tony Marble", place: "Civic Center Plaza Lot", notes: "**Small lot in alley next to US Bank Ramp" },
+      { account: "Tony Marble", place: "2nd Street Ramp - US Bank", notes: "Ramp" },
+      { account: "Nielsen", place: "Vine 421 E Hickory Street", notes: "*2-Lots include Small lot on East side of building. Salt Heavy", amt: "SALT HEAVY" },
+      { account: "Tony Marble", place: "City Lot #7", notes: "*No Longer a ramp*" },
+      { account: "Tony Marble", place: "Eide Bailey Ramp - 117 2nd Street", notes: "Ramp" },
+      { account: "Caretakers", place: "Union Market 615 S Front Street", notes: "*Salt behind building*" },
+      { account: "Caretakers", place: 'Number "4" Building 124 E Walnut' },
+      { account: "Tony Marble", place: "City Lot #8 - Loose Moose 119 S Front Street" },
+      { account: "Dan May", place: "Walnut Towers - 105 Walnut Street" },
+      { account: "Tony Marble", place: "Civic Center (IGC, Loading Docks, Ballroom)" },
+      { account: "Tony Marble", place: "Civic Center Alley" },
+      { account: "Tony Marble", place: "Civic Center Ramp", notes: "Ramp" },
+      { account: "Caretakers", place: "Depot" },
+      { account: "Tony Marble", place: "Civic Center Suite Lot" },
+      { account: "Dan May", place: "Grace Lutheran Church - 110 N 4th Street" },
+      { account: "Dan May", place: "Gus Johnson Plaza 413 N 4th Street" },
+      { account: "Caretakers", place: "Union Square 201 N Broad Street" },
+      { account: "Tony Marble", place: "Bridge Plaza 201 N Riverfront" },
+      { account: "Tony Marble", place: "Travel Center Public Parking Lot #14", notes: "**Parking area between buildings" },
+      { account: "Tony Marble", place: "Public Parking Lot #17", notes: "*Parking lot surrounding River City Quilts" },
+      { account: "Caretakers", place: "Mogwai Collaborative 424 N Riverfront" },
+      { account: "Tony Marble", place: "Ramey Seed 1329 N Riverfront", notes: "*All around building, Access thru gate in back* Gate is dummy locked" },
+      { account: "Tony Marble", place: "Old Town Plaza - City Lot #15" },
+      { account: "Caretakers", place: "Hugo Building - 530 N Riverfront" },
+      { account: "Tony Marble", place: "City Lot #16", notes: "**Behind MN Iron & Metal" },
+      { account: "Tony Marble", place: "Hubbard Office Building", notes: "**North & West side of Building**" },
+      { account: "Caretakers", place: "Rooms & Rest Distribution 1831 N Riverfront Drive" },
+      { account: "Caretakers", place: "C&S Supply", notes: "*Include supply lot across Street (2nd St)" }
+    ]
+  },
+  "ne-mankato": {
+    name: "NE Mankato",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Evergreen Trail", notes: "*Only When Requested by Caretakers**" },
+      { account: "Caretakers", place: "Aveyda Preserve - Roads (2 YDS)", notes: "*3\" of Snow or More*" },
+      { account: "Caretakers", place: "TA Trucking" },
+      { account: "Caretakers", place: "Holiday Inn Express 2051 Adams Street" },
+      { account: "Chambers", place: "Hy-Vee Hilltop 2010 Adams" },
+      { account: "Caretakers", place: "Bomgaars", notes: "**Salt up to first set of islands **Salt Service Road up to Round-a-bout **Salt Service Road By 5 Guys" },
+      { account: "Caretakers", place: "Fed Ex Ground", notes: "*Gate Code: 653738115029# *Must Salt behind gate*" },
+      { account: "Caretakers", place: "Bolten & Menk 1960 Premier Drive" },
+      { account: "Caretakers", place: "Compeer Financial 1921 Premier Drive" },
+      { account: "Caretakers", place: "Fontaine Twin Villas - Road on Fontaine Trail" },
+      { account: "Drummer", place: "Menards 1771 Premier Drive" },
+      { account: "Yenish", place: "Motel 6", notes: "* Don't Do Semi Parking or Under Carport* 1731 Premier" },
+      { account: "Tony Marble", place: "Fire Station #2 1721 Augusta Drive" },
+      { account: "Caretakers", place: "Gary's shop & Driveway - 101 Country Club Drive" },
+      { account: "Caretakers", place: "River Hill Pet Care Hospital 340 St. Andrews Drive" },
+      { account: "Caretakers", place: "Community Bank - St. Andrews" },
+      { account: "Drummer", place: "Sam & Abe's Daycare - 160 St. Andrew Court" },
+      { account: "Caretakers", place: "Birkholz Law 121 St. Andrews Court" },
+      { account: "Drummer", place: "Bolder Tap 291 St. Andrews Drive" },
+      { account: "Drummer", place: "DeGroods", notes: "(salt lightly)" },
+      { account: "Caretakers", place: "Nesbit Insurance 115 St. Andrews Drive" },
+      { account: "Drummer", place: "Drummer Strip Mall (cbd/chiro) 287 St. Andrews Drive Suite 200" },
+      { account: "Drummer", place: "Garden Center 281 St. Andrews Drive" },
+      { account: "Drummer", place: "Westwood Center 151 St. Andrews Drive Suite 710" },
+      { account: "Drummer", place: "Roosevelt Commons 125 Roosevelt Circle" },
+      { account: "DMI", place: "ADM" },
+      { account: "Caretakers", place: "Hubbard Feeds" },
+      { account: "Caretakers", place: "V-Tek 751 Summit Ave" },
+      { account: "Nielsen", place: "Pomp's Tire" },
+      { account: "Caretakers", place: "Jack Links" }
+    ]
+  },
+  "north-mankato": {
+    name: "North Mankato",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Culver's N. Mankato", notes: "*ONLY WHEN IS SNOWS 1\" OR MORE**" },
+      { account: "Caretakers", place: "Tip Top Tobacco 1710 Commerce Drive" },
+      { account: "Caretakers", place: "Comfort Inn & Suites 2000 Commerce Drive" },
+      { account: "Caretakers", place: "Commerce Drive Dental 2040 Commerce Drive" },
+      { account: "Caretakers", place: "Creative Company #2 1980 Lookout Drive" },
+      { account: "Caretakers", place: "Creative Company #1 2140 W Howard Drive" },
+      { account: "Caretakers", place: "Rolling Green Association-Rolling Green Trail" },
+      { account: "Dan May", place: "Realtor Association - 2115 Rolling Green Lane" },
+      { account: "Caretakers", place: "Benson Park Cottages Benson Trail North Mankato" },
+      { account: "Caretakers", place: "Benson Courtyard" },
+      { account: "Caretakers", place: "Benson Commons" },
+      { account: "Caretakers", place: "KEYC TV", notes: "**WHEN REQUESTED**" },
+      { account: "Caretakers", place: "Hunan Garden Building - 406 Belgrade Ave" },
+      { account: "Caretakers", place: "Speedway - Webster Ave" },
+      { account: "Caretakers", place: "FedEx Express 1121 Cross Street" },
+      { account: "Caretakers", place: "Charter - 101 Pauley Way" }
+    ]
+  },
+  madison: {
+    name: "Madison Ave",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Dan May", place: "Gilberto's Mexican Restaurant - 625 Madison Ave" },
+      { account: "Dan May", place: "Oaklawn - 201 Oak Lawn", notes: "**Don't miss area behind building" },
+      { account: "Caretakers", place: "MN Council for Vets 724 Madison Ave" },
+      { account: "Caretakers", place: "KCPM - 921/931 Madison Ave" },
+      { account: "Caretakers", place: "Eunoia Family Services 521 Pfau Street" },
+      { account: "Caretakers", place: "Fitness for 10 (Buster's) 1351 Madison Ave" },
+      { account: "Caretakers", place: "Open Door Clinic 309 Holly Lane" },
+      { account: "Caretakers", place: "Red Lobster 1890 Madison Ave" },
+      { account: "Caretakers", place: "Chipotle/Verizon 1851 Madison Ave" },
+      { account: "Caretakers", place: "Culver's - 1856 Madison Ave", notes: "**ONLY WHEN IS SNOWS 1\" OR MORE**" },
+      { account: "Caretakers", place: "Riverplace Center (Planet Fitness/UPS Store) 1859 Adams Street" },
+      { account: "Yenish", place: "Pet Expo", notes: "**DO NOT salt under Car Port or Front Door**" },
+      { account: "Caretakers", place: "Olive Garden" },
+      { account: "Caretakers", place: "Rooms & Rest Mall", notes: "*Whole Building Area*" },
+      { account: "Caretakers", place: "Salvation Army - 201 Star St." },
+      { account: "Caretakers", place: "Vet Clinic 1160 Tullamore St" },
+      { account: "Caretakers", place: "Erbert's & Gerberts Building 1780 Madison Ave" },
+      { account: "Caretakers", place: "Slim Chickens 1700 Madison Ave" },
+      { account: "Caretakers", place: "Slumberland", notes: "*Salt entire parking lot including Dunkin & lot behind Slumberland" },
+      { account: "Caretakers", place: "Madison Star Crossing (Batteries Plus/H&R Block Building) 111 Star Street" },
+      { account: "Caretakers", place: "MVAC Vet Housing 700 Raintree Road" },
+      { account: "Dan May", place: "New Perspective - 100 Dublin Road" },
+      { account: "Dan May", place: "Mazatlan - 1525 Tullamore" },
+      { account: "Caretakers", place: "Olde Brick House 1521 Tullamore" },
+      { account: "Caretakers", place: "Affinity Plus Building 1600 Madison Ave" },
+      { account: "Drummers", place: "Pond on Madison", notes: "**Keep Salt Away from** Canopy & Landscape on North Side of Building, New Concrete Sidewalk on North & South Side, Landscaped Islands on South Side" },
+      { account: "Dan May", place: "Midwest Plaza - 505 Long Street" },
+      { account: "Dan May", place: "Regal Office Building - 600 Reed Street" },
+      { account: "Caretakers", place: "Christ the King Lutheran Church - 222 Pfau Street" },
+      { account: "Caretakers", place: "Elevate Church 191 N Victory Drive" },
+      { account: "Caretakers", place: "Resurrection Church 1735 E Main", notes: "*Watch for Canopy* Include Back Parking Lot*" },
+      { account: "Caretakers", place: "YMCA Skate Park - 161 Jaycee Court" },
+      { account: "Tony Marble", place: "Fire Station #3 1230 Pohl Road" },
+      { account: "Drummers", place: "Stadium Heights Heron Drive" },
+      { account: "Caretakers", place: "The Quads - 100-214 Bunting Lane" },
+      { account: "Caretakers", place: "Warren St Townhomes - 1310-1328 Warren St" },
+      { account: "Caretakers", place: "Campus River 1510, 1516, 1522, 1530 Warren Street" },
+      { account: "Caretakers", place: "Balcerzak Edge Townhomes - 144-166 Balcerzak" },
+      { account: "Caretakers", place: "1160 S Victory Drive" },
+      { account: "Drummers", place: "Skylark Trail" },
+      { account: "Caretakers", place: "Happy Dan's Strip Mall" },
+      { account: "Caretakers", place: "Village Place Apartments 100-104 Thomas Drive" },
+      { account: "Caretakers", place: "College Station 1341 Pohl Road", notes: "**ONLY WHEN REQUESTED**" }
+    ]
+  },
+  "lake-crystal": {
+    name: "Lake Crystal / St. Peter",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Lake Crystal Grade School", notes: "** Salt Sidewalk on East Side of School along street. **Weekdays** Lake Crystal Schools should be salted first**" },
+      { account: "Caretakers", place: "Lake Crystal High School" },
+      { account: "Caretakers", place: "TBEI" },
+      { account: "Caretakers", place: "Transwood - 55318 Minnesota 68" },
+      { account: "Dan May", place: "Hillcrest - 714 South Bend", notes: "*both buildings/Monarch" },
+      { account: "Nielsen", place: "Nicollet Meadows", notes: "**Ring Road Only**" },
+      { account: "Haggenmiller", place: "Creation Technologies - 2004 N Sunrise Dr" },
+      { account: "Nielsen", place: "Solace Apartments - 2005 N Sunrise Dr" },
+      { account: "Caretakers", place: "Traverse Green Apartments 2021/2043 Clark Street" },
+      { account: "Nielsen", place: "Ell Mar Apts - 1403-1415 N Washington" },
+      { account: "Caretakers", place: "Speedway St. Peter" },
+      { account: "Caretakers", place: "Ecumen Sand Prairie 700 Knight Street" },
+      { account: "Caretakers", place: "Ecumen Prairie Hill 1305 Marshall Street" },
+      { account: "ENZ", place: "Hy-Vee - St. Peter" },
+      { account: "Fresh Look", place: "Best Western", notes: "*Only when called*" },
+      { account: "Caretakers", place: "Cambria Samples" },
+      { account: "Caretakers", place: "Cambria University" },
+      { account: "ENZ", place: "Pioneer Bank - 3rd Street" },
+      { account: "Nielsen", place: "Church of Holy Communion 118 N MN Ave", notes: "*Only when needed*" },
+      { account: "Fresh Look", place: "Family Fresh", notes: "*Only When Called*" },
+      { account: "Fresh Look", place: "St. Peter Food Co-op", notes: "*Only When Called*" },
+      { account: "Geldner", place: "MGM Liquor - 100 N MN Ave" },
+      { account: "Nielsen", place: "Central Square Apartments" },
+      { account: "Nielsen", place: "Park Row Crossing - Broadway & Washington" },
+      { account: "ENZ", place: "St. Peter Eye Care", notes: "*Upper & Lower Lots*" },
+      { account: "ENZ", place: "St. Peter Family Dental" },
+      { account: "ENZ", place: "St. Peter Catholic Church - School" },
+      { account: "Drummer", place: "Chankaska Creek Winery", notes: "*Front & Back Lot" },
+      { account: "Nielsen", place: "Ridgely Apartments - Kasota" },
+      { account: "Caretakers", place: "Kasota Cambria 400 West Cherry Street Kasota" }
+    ]
+  }
+};
+
+let currentRoute = "all";
+let currentFilter = "all";
+let currentStatus = "all";
+let searchTerm = "";
+let shiftState = {
+  driver: "Jamison",
+  date: "2026-12-17",
+  start: "06:00",
+  finish: "14:00"
+};
+
+function formatTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${m.toString().padStart(2,"0")} ${ampm}`;
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const date = new Date(d + "T00:00:00");
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function updateShiftInfo() {
+  const info = `Driver: ${shiftState.driver} • ${formatDate(shiftState.date)} • ${formatTime(shiftState.start)} – ${formatTime(shiftState.finish)}`;
+  document.getElementById("shiftInfo").textContent = info;
+}
+
+function getStorageKey() {
+  const date = shiftState.date || "default";
+  const driver = shiftState.driver || "unknown";
+  const route = currentRoute || "downtown";
+  return `${date}|${driver}|${route}`;
+}
+
+function resetStopsToBlank() {
+  if (currentRoute === "all") return;
+  if (!routes[currentRoute]) return;
+  routes[currentRoute].stops.forEach(s => {
+    s.done = false;
+    s.completedAt = null;
+    s.overAmount = "";
+    s.driverNotes = "";
+    s.savedComments = [];
+  });
+}
+
+function loadState() {
+  if (currentRoute === "all") {
+    updateShiftInfo();
+    return;
+  }
+  try {
+    const saved = localStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const key = getStorageKey();
+    const dayData = allData[key] || null;
+
+    if (dayData && dayData.stops) {
+      routes[currentRoute].stops.forEach((s, i) => {
+        const savedStop = dayData.stops[i];
+        if (savedStop) {
+          s.done = !!savedStop.done;
+          s.completedAt = savedStop.completedAt || null;
+          s.overAmount = savedStop.overAmount || "";
+          s.driverNotes = savedStop.driverNotes || "";
+          s.savedComments = savedStop.savedComments || [];
+        } else {
+          s.done = false;
+          s.completedAt = null;
+          s.overAmount = "";
+          s.driverNotes = "";
+          s.savedComments = [];
+        }
+      });
+      specialStops = dayData.specials || [];
+    } else {
+      resetStopsToBlank();
+      specialStops = [];
+    }
+
+    if (dayData && dayData.shift) {
+      shiftState.start = dayData.shift.start || shiftState.start;
+      shiftState.finish = dayData.shift.finish || shiftState.finish;
+      document.getElementById("startTime").value = shiftState.start;
+      document.getElementById("finishTime").value = shiftState.finish;
+    }
+  } catch (e) {
+    resetStopsToBlank();
+  }
+  updateShiftInfo();
+}
+
+function saveState() {
+  if (currentRoute === "all") return;
+  try {
+    const saved = localStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const key = getStorageKey();
+
+    allData[key] = {
+      stops: routes[currentRoute].stops.map(s => ({
+        done: !!s.done,
+        completedAt: s.completedAt || null,
+        overAmount: s.overAmount || "",
+        driverNotes: s.driverNotes || "",
+        savedComments: s.savedComments || []
+      })),
+      specials: specialStops.map(s => ({
+        ...s,
+        savedComments: s.savedComments || []
+      })),
+      shift: {
+        start: shiftState.start,
+        finish: shiftState.finish
+      }
+    };
+
+    localStorage.setItem("kasota-routes", JSON.stringify(allData));
+  } catch (e) {
+    // localStorage unavailable
+  }
+}
+
+let specialStops = [];
+
+function renderSpecials() {
+  const container = document.getElementById("specialStops");
+  if (!container) return;
+  let html = `<div class="section-title">Special Stops / Extra Jobs</div>`;
+  specialStops.forEach((stop, i) => {
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop special ${stop.done ? 'done' : ''}" data-special="${i}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">Special</div>
+          <input class="special-place" type="text" placeholder="Job / location" value="${stop.place || ''}" data-special="${i}">
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-special="${i}" style="flex:1; margin:0;">
+            <button class="save-special-amt" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+            <input class="driver-notes" type="text" placeholder="Notes" value="" data-special="${i}" style="flex:1; margin:0;">
+            <button class="save-special-notes" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <button class="remove-special" data-special="${i}" style="margin-top:6px; padding:6px 10px; font-size:13px; background:#fee; border:1px solid #fcc; border-radius:6px; cursor:pointer;">Remove</button>
+        </div>
+      </div>
+    `;
+  });
+  html += `<button id="addSpecial" style="width:100%; padding:12px; margin-top:8px; background:var(--red); color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer;">+ Add Special Stop</button>`;
+  container.innerHTML = html;
+}
+
+function updateProgress() {
+  const visible = getFilteredStops();
+  const done = visible.filter(s => s.done).length;
+  const total = visible.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${done} of ${total} complete`;
+  document.getElementById("footerProgress").textContent = `${done}/${total}`;
+}
+
+function getAllStops() {
+  // v2.5 - always combine when All Routes is selected
+  const combined = [];
+  let keys;
+  if (currentRoute === "all" || !routes[currentRoute]) {
+    keys = Object.keys(routes);
+  } else {
+    keys = [currentRoute];
+  }
+  keys.forEach(routeKey => {
+    const route = routes[routeKey];
+    if (!route || !route.stops) return;
+    route.stops.forEach((stop, idx) => {
+      combined.push({
+        account: stop.account || "",
+        place: stop.place || "",
+        notes: stop.notes || "",
+        amt: stop.amt || "",
+        done: !!stop.done,
+        completedAt: stop.completedAt || null,
+        overAmount: stop.overAmount || "",
+        driverNotes: stop.driverNotes || "",
+        savedComments: stop.savedComments || [],
+        _routeKey: routeKey,
+        _idx: idx,
+        _routeName: route.name || routeKey
+      });
+    });
+  });
+  return combined;
+}
+
+function getFilteredStops() {
+  let list = getAllStops();
+  if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
+  if (currentStatus === "completed") list = list.filter(s => s.done);
+  else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
+  if (searchTerm) {
+    const q = searchTerm.toLowerCase();
+    list = list.filter(s =>
+      (s.place || "").toLowerCase().includes(q) ||
+      (s.notes && s.notes.toLowerCase().includes(q)) ||
+      (s.account || "").toLowerCase().includes(q) ||
+      (s._routeName && s._routeName.toLowerCase().includes(q))
+    );
+  }
+  return list;
+}
+
+function render() {
+  const container = document.getElementById("stops");
+  const filtered = getFilteredStops();
+  
+  let html = "";
+  let lastRoute = null;
+  filtered.forEach((stop) => {
+    const routeKey = stop._routeKey || currentRoute;
+    const realIdx = stop._idx != null ? stop._idx : 0;
+    if (currentRoute === "all" && stop._routeName !== lastRoute) {
+      lastRoute = stop._routeName;
+      html += `<div class="section-title">${stop._routeName}</div>`;
+    }
+    const routeLabel = ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName || routes[routeKey]?.name || ""}</span>`;
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}" data-route="${routeKey}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">${stop.account || ""}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}${routeLabel}</div>
+          <div class="place">${stop.place || ""}</div>
+          ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
+          ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
+            <button class="save-amt" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+            <input class="driver-notes" type="text" placeholder="Driver notes" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
+            <button class="save-notes" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  if (!html) {
+    html = `<div style="padding:20px; text-align:center; color:#666;">No stops to show.</div>`;
+  }
+
+  container.innerHTML = html;
+  renderSpecials();
+  updateProgress();
+}
+
+let pendingUncheck = null;
+
+function showConfirm(onYes) {
+  pendingUncheck = onYes;
+  document.getElementById("confirmOverlay").style.display = "flex";
+}
+
+function hideConfirm() {
+  pendingUncheck = null;
+  document.getElementById("confirmOverlay").style.display = "none";
+}
+
+document.getElementById("confirmYes").addEventListener("click", () => {
+  if (pendingUncheck) pendingUncheck();
+  hideConfirm();
+});
+
+document.getElementById("confirmNo").addEventListener("click", hideConfirm);
+
+document.getElementById("stops").addEventListener("click", e => {
+  const saveAmt = e.target.closest(".save-amt");
+  if (saveAmt) {
+    const idx = parseInt(saveAmt.dataset.idx);
+    const routeKey = saveAmt.dataset.route || currentRoute;
+    const stop = routes[routeKey] && routes[routeKey].stops[idx];
+    if (!stop) return;
+    const input = saveAmt.parentElement.querySelector(".over-amt");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!stop.savedComments) stop.savedComments = [];
+      stop.savedComments.push("Amount over standard: " + val);
+      stop.overAmount = (stop.overAmount ? stop.overAmount + "; " : "") + val;
+      input.value = "";
+      saveState();
+      reportToSheet(stop);
+      render();
+    }
+    return;
+  }
+
+  const saveNotes = e.target.closest(".save-notes");
+  if (saveNotes) {
+    const idx = parseInt(saveNotes.dataset.idx);
+    const routeKey = saveNotes.dataset.route || currentRoute;
+    const stop = routes[routeKey] && routes[routeKey].stops[idx];
+    if (!stop) return;
+    const input = saveNotes.parentElement.querySelector(".driver-notes");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!stop.savedComments) stop.savedComments = [];
+      stop.savedComments.push(val);
+      stop.driverNotes = (stop.driverNotes ? stop.driverNotes + "; " : "") + val;
+      input.value = "";
+      saveState();
+      reportToSheet(stop);
+      render();
+    }
+    return;
+  }
+
+  const checkbox = e.target.closest(".checkbox");
+  if (!checkbox) return;
+  const stopEl = checkbox.closest(".stop");
+  if (!stopEl) return;
+  const idx = parseInt(stopEl.dataset.idx);
+  const routeKey = stopEl.dataset.route || currentRoute;
+  const stop = routes[routeKey] && routes[routeKey].stops[idx];
+  if (!stop) return;
+
+  const doUncheck = () => {
+    stop.done = false;
+    stop.completedAt = null;
+    saveState();
+    render();
+  };
+
+  if (stop.done) {
+    showConfirm(doUncheck);
+  } else {
+    stop.done = true;
+    stop.completedAt = new Date().toISOString();
+    saveState();
+    reportToSheet(stop);
+    render();
+  }
+});
+
+document.getElementById("stops").addEventListener("input", e => {
+  // Amount and notes are saved only when the ✓ button is tapped
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  render();
+});
+
+document.getElementById("filters").addEventListener("click", e => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll("#filters .filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentFilter = e.target.dataset.filter;
+  render();
+});
+
+document.getElementById("statusFilters").addEventListener("click", e => {
+  if (!e.target.classList.contains("filter-btn")) return;
+  document.querySelectorAll("#statusFilters .filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  currentStatus = e.target.dataset.status;
+  render();
+});
+
+document.getElementById("routeSelect").addEventListener("change", e => {
+  currentRoute = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("driverSelect").addEventListener("change", e => {
+  shiftState.driver = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("workDate").addEventListener("change", e => {
+  shiftState.date = e.target.value;
+  loadState();
+  render();
+});
+
+document.getElementById("startTime").addEventListener("change", e => {
+  shiftState.start = e.target.value;
+  updateShiftInfo();
+  saveState();
+});
+
+document.getElementById("finishTime").addEventListener("change", e => {
+  shiftState.finish = e.target.value;
+  updateShiftInfo();
+  saveState();
+});
+
+document.getElementById("specialStops").addEventListener("click", e => {
+  const saveAmt = e.target.closest(".save-special-amt");
+  if (saveAmt) {
+    const i = parseInt(saveAmt.dataset.special);
+    if (!specialStops[i]) return;
+    const input = saveAmt.parentElement.querySelector(".over-amt");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
+      specialStops[i].savedComments.push("Amount over standard: " + val);
+      specialStops[i].overAmount = (specialStops[i].overAmount ? specialStops[i].overAmount + "; " : "") + val;
+      saveState();
+      renderSpecials();
+    }
+    return;
+  }
+
+  const saveNotes = e.target.closest(".save-special-notes");
+  if (saveNotes) {
+    const i = parseInt(saveNotes.dataset.special);
+    if (!specialStops[i]) return;
+    const input = saveNotes.parentElement.querySelector(".driver-notes");
+    const val = (input.value || "").trim();
+    if (val) {
+      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
+      specialStops[i].savedComments.push(val);
+      specialStops[i].driverNotes = (specialStops[i].driverNotes ? specialStops[i].driverNotes + "; " : "") + val;
+      saveState();
+      renderSpecials();
+    }
+    return;
+  }
+
+  const addBtn = e.target.closest("#addSpecial");
+  if (addBtn) {
+    specialStops.push({ place: "", done: false, completedAt: null, overAmount: "", driverNotes: "" });
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const removeBtn = e.target.closest(".remove-special");
+  if (removeBtn) {
+    const i = parseInt(removeBtn.dataset.special);
+    specialStops.splice(i, 1);
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const checkbox = e.target.closest(".checkbox");
+  if (checkbox) {
+    const stopEl = checkbox.closest(".stop");
+    const i = parseInt(stopEl.dataset.special);
+    if (specialStops[i]) {
+      const doUncheck = () => {
+        specialStops[i].done = false;
+        specialStops[i].completedAt = null;
+        saveState();
+        renderSpecials();
+      };
+      if (specialStops[i].done) {
+        showConfirm(doUncheck);
+      } else {
+        specialStops[i].done = true;
+        specialStops[i].completedAt = new Date().toISOString();
+        saveState();
+        renderSpecials();
+      }
+    }
+  }
+});
+
+document.getElementById("specialStops").addEventListener("input", e => {
+  // Special fields are saved when the ✓ button is tapped
+});
+
+const exportBtn = document.getElementById("exportBtn");
+if (exportBtn) {
+  exportBtn.addEventListener("click", () => {
+    const today = shiftState.date || new Date().toISOString().slice(0,10);
+    document.getElementById("exportDateFrom").value = today;
+    document.getElementById("exportDateTo").value = today;
+    document.getElementById("exportDriver").value = shiftState.driver || "all";
+    document.getElementById("exportRoute").value = currentRoute || "all";
+    document.getElementById("exportOverlay").style.display = "flex";
+  });
+}
+document.getElementById("exportCancel").addEventListener("click", () => {
+  document.getElementById("exportOverlay").style.display = "none";
+});
+document.getElementById("exportGo").addEventListener("click", runExport);
+
+function runExport() {
+  const from = document.getElementById("exportDateFrom").value;
+  const to = document.getElementById("exportDateTo").value;
+  const driverFilter = document.getElementById("exportDriver").value;
+  const routeFilter = document.getElementById("exportRoute").value;
+  document.getElementById("exportOverlay").style.display = "none";
+
+  let allData = {};
+  try {
+    allData = JSON.parse(localStorage.getItem("kasota-routes") || "{}");
+  } catch (e) { allData = {}; }
+
+  const rows = [];
+  rows.push(["Kasota Salt - Report"]);
+  rows.push(["Generated", new Date().toLocaleString()]);
+  rows.push(["Date From", from || "any"]);
+  rows.push(["Date To", to || "any"]);
+  rows.push(["Driver Filter", driverFilter]);
+  rows.push(["Route Filter", routeFilter]);
+  rows.push([]);
+  rows.push(["Date", "Driver", "Route", "Account", "Place", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments"]);
+
+  Object.keys(allData).forEach(key => {
+    const parts = key.split("|");
+    if (parts.length < 3) return;
+    const [date, driver, routeKey] = parts;
+    if (from && date < from) return;
+    if (to && date > to) return;
+    if (driverFilter !== "all" && driver !== driverFilter) return;
+    if (routeFilter !== "all" && routeKey !== routeFilter) return;
+
+    const day = allData[key];
+    const routeName = (routes[routeKey] && routes[routeKey].name) || routeKey;
+    const baseStops = (routes[routeKey] && routes[routeKey].stops) || [];
+    (day.stops || []).forEach((s, i) => {
+      const base = baseStops[i] || {};
+      rows.push([
+        date,
+        driver,
+        routeName,
+        base.account || s.account || "",
+        base.place || s.place || "",
+        base.notes || s.notes || "",
+        s.done ? "Yes" : "No",
+        s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
+        s.overAmount || "",
+        s.driverNotes || "",
+        (s.savedComments || []).join(" | ")
+      ]);
+    });
+  });
+
+  if (rows.length <= 9) {
+    rows.push(["No data found for the selected filters."]);
+  }
+
+  const csv = rows.map(row =>
+    row.map(cell => {
+      const str = String(cell == null ? "" : cell);
+      return str.includes(",") || str.includes('"') || str.includes("\n")
+        ? '"' + str.replace(/"/g, '""') + '"'
+        : str;
+    }).join(",")
+  ).join("\n");
+
+  const filename = `Kasota_Salt_Report_${from || "all"}_to_${to || "all"}.csv`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+    alert("Report downloaded: " + filename);
+  } catch (e) {
+    window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
+  }
+}
+
+try {
+  loadState();
+  render();
+} catch (err) {
+  console.error(err);
+  alert("App startup error: " + (err.message || err));
+}
+</script>
+</body>
+</html>
