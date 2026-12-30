@@ -525,7 +525,7 @@
     background: white;
     border-radius: 12px;
     padding: 20px;
-    max-width: 320px;
+    max-width: 420px;
     width: 90%;
     text-align: center;
   }
@@ -1129,6 +1129,10 @@ let specialStops = [];
 function renderSpecials() {
   const container = document.getElementById("specialStops");
   if (!container) return;
+  if (!dayIsOpen()) {
+    container.innerHTML = "";
+    return;
+  }
   let html = `<div class="section-title">Special Stops / Extra Jobs</div>`;
   specialStops.forEach((stop, i) => {
     const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
@@ -1267,6 +1271,12 @@ function getFilteredStops() {
 
 function render() {
   const container = document.getElementById("stops");
+  if (!dayIsOpen()) {
+    container.innerHTML = `<div class="section-title">Select a date to start. The route stays empty until then.</div>`;
+    updateProgress();
+    renderSpecials();
+    return;
+  }
   if (!currentRoute) {
     container.innerHTML = `<div class="section-title">Choose a route to see stops.</div>`;
     updateProgress();
@@ -1311,24 +1321,37 @@ function render() {
   updateProgress();
 }
 
-let pendingUncheck = null;
+let pendingYes = null;
+let pendingNo = null;
 
-function showConfirm(onYes) {
-  pendingUncheck = onYes;
+function showConfirm(onYes, message, yesLabel, noLabel, onNo) {
+  pendingYes = onYes;
+  pendingNo = onNo || null;
+  const box = document.querySelector("#confirmOverlay p");
+  box.textContent = message || "Are you sure you want to mark this as uncompleted?";
+  document.getElementById("confirmYes").textContent = yesLabel || "Yes, uncheck";
+  document.getElementById("confirmNo").textContent = noLabel || "Cancel";
   document.getElementById("confirmOverlay").style.display = "flex";
 }
 
-function hideConfirm() {
-  pendingUncheck = null;
+function hideConfirm(cancelled) {
+  const no = pendingNo;
+  pendingYes = null;
+  pendingNo = null;
   document.getElementById("confirmOverlay").style.display = "none";
+  document.querySelector("#confirmOverlay p").textContent = "Are you sure you want to mark this as uncompleted?";
+  document.getElementById("confirmYes").textContent = "Yes, uncheck";
+  document.getElementById("confirmNo").textContent = "Cancel";
+  if (cancelled && no) no();
 }
 
 document.getElementById("confirmYes").addEventListener("click", () => {
-  if (pendingUncheck) pendingUncheck();
-  hideConfirm();
+  const yes = pendingYes;
+  hideConfirm(false);
+  if (yes) yes();
 });
 
-document.getElementById("confirmNo").addEventListener("click", hideConfirm);
+document.getElementById("confirmNo").addEventListener("click", () => hideConfirm(true));
 
 document.getElementById("stops").addEventListener("input", e => {
   const input = e.target.closest(".over-amt, .driver-notes");
@@ -1423,20 +1446,18 @@ document.getElementById("statusFilter").addEventListener("change", e => {
 
 document.getElementById("routeSelect").addEventListener("change", e => {
   currentRoute = e.target.value;
-  loadState();
   render();
 });
 
 document.getElementById("driverSelect").addEventListener("change", e => {
   shiftState.driver = e.target.value;
-  loadState();
+  if (dayIsOpen()) applyVisibleDay();
+  updateShiftInfo();
   render();
 });
 
-document.getElementById("workDate").addEventListener("change", e => {
-  shiftState.date = e.target.value;
-  loadState();
-  render();
+document.getElementById("workDate").addEventListener("change", () => {
+  onWorkDateChange();
 });
 
 function syncTimes() {
@@ -1967,12 +1988,170 @@ function clearAmounts() {
   });
 }
 
+let confirmedDate = "";
+let dayRows = [];
+let dateCheckToken = 0;
+
+function dayIsOpen() {
+  return !!(shiftState.date && confirmedDate && shiftState.date === confirmedDate);
+}
+
+function blankAllStops() {
+  Object.keys(routes).forEach(key => {
+    routes[key].stops.forEach(stop => {
+      stop.done = false;
+      stop.completedAt = null;
+      stop.overAmount = "";
+      stop.driverNotes = "";
+      stop.savedComments = [];
+    });
+  });
+  specialStops = [];
+}
+
+function routeKeyFromName(name) {
+  const wanted = String(name || "").trim().toLowerCase();
+  if (!wanted || wanted === "special") return "";
+  const found = Object.keys(routes).find(key => String(routes[key].name || "").trim().toLowerCase() === wanted);
+  return found || "";
+}
+
+function toTimeValue(value) {
+  const s = String(value || "").trim();
+  const match = s.match(/(\d{1,2}):(\d{2})/);
+  if (!match) return "";
+  return match[1].padStart(2, "0") + ":" + match[2];
+}
+
+function applyRowsToStops(rows) {
+  rows.forEach(record => {
+    const account = String(field(record, "Account") || "").trim().toLowerCase();
+    const place = String(field(record, "Place") || "").trim().toLowerCase();
+    const completed = String(field(record, "Completed") || "").toLowerCase() === "yes";
+    const completedAt = field(record, "Completed At") || null;
+    const overAmount = String(field(record, "Amount Over Standard") || "");
+    const driverNotes = String(field(record, "Driver Notes") || "");
+    if (account === "special" || String(field(record, "Route") || "").trim().toLowerCase() === "special") {
+      if (place) {
+        specialStops.push({
+          place: String(field(record, "Place") || ""),
+          done: completed,
+          completedAt,
+          overAmount,
+          driverNotes,
+          savedComments: []
+        });
+      }
+      return;
+    }
+    const routeKey = routeKeyFromName(field(record, "Route"));
+    if (!routes[routeKey]) return;
+    const stop = routes[routeKey].stops.find(s =>
+      String(s.account || "").trim().toLowerCase() === account &&
+      String(s.place || "").trim().toLowerCase() === place
+    );
+    if (!stop) return;
+    stop.done = completed;
+    stop.completedAt = completedAt;
+    stop.overAmount = overAmount;
+    stop.driverNotes = driverNotes;
+  });
+  const timed = rows.find(record => field(record, "Start") || field(record, "Finish"));
+  if (!timed) return;
+  const start = toTimeValue(field(timed, "Start"));
+  const finish = toTimeValue(field(timed, "Finish"));
+  if (start) {
+    shiftState.start = start;
+    document.getElementById("startTime").value = start;
+  }
+  if (finish) {
+    shiftState.finish = finish;
+    document.getElementById("finishTime").value = finish;
+  }
+}
+
+function applyVisibleDay() {
+  blankAllStops();
+  if (!shiftState.driver) return;
+  const rows = dayRows.filter(record => String(field(record, "Driver") || "") === shiftState.driver);
+  applyRowsToStops(rows);
+  updateShiftInfo();
+}
+
+function cancelDatePick() {
+  confirmedDate = "";
+  dayRows = [];
+  shiftState.date = "";
+  document.getElementById("workDate").value = "";
+  blankAllStops();
+  updateShiftInfo();
+  render();
+}
+
+async function onWorkDateChange() {
+  const date = document.getElementById("workDate").value;
+  const token = ++dateCheckToken;
+  shiftState.date = date;
+  confirmedDate = "";
+  dayRows = [];
+  blankAllStops();
+  updateShiftInfo();
+  render();
+  const status = document.getElementById("submitStatus");
+  if (!date) {
+    status.textContent = "";
+    return;
+  }
+  status.classList.remove("error");
+  status.textContent = "Checking the sheet for this date…";
+  let rows = [];
+  try {
+    const all = await loadSheetRecords();
+    if (token !== dateCheckToken) return;
+    rows = all.filter(record => normalizeDate(field(record, "Date")) === date);
+  } catch (e) {
+    if (token !== dateCheckToken) return;
+    status.textContent = "Couldn't read the sheet. You can still enter a new submission.";
+    confirmedDate = date;
+    render();
+    return;
+  }
+  if (!rows.length) {
+    status.textContent = "No data for this date. Enter the new submission.";
+    confirmedDate = date;
+    render();
+    return;
+  }
+  status.textContent = "";
+  showConfirm(() => {
+    dayRows = rows;
+    confirmedDate = date;
+    const drivers = [...new Set(rows.map(record => String(field(record, "Driver") || "")).filter(Boolean))];
+    const driverSelect = document.getElementById("driverSelect");
+    if (drivers.length === 1 && [...driverSelect.options].some(option => option.value === drivers[0])) {
+      shiftState.driver = drivers[0];
+      driverSelect.value = drivers[0];
+    }
+    const routeNames = [...new Set(rows.map(record => routeKeyFromName(field(record, "Route"))).filter(Boolean))];
+    if (routeNames.length === 1) {
+      currentRoute = routeNames[0];
+      document.getElementById("routeSelect").value = routeNames[0];
+    }
+    applyVisibleDay();
+    status.textContent = "Loaded saved data for " + formatDate(date) + ". Submit will update it.";
+    render();
+  }, "Data for " + formatDate(date) + " is already on the sheet. Are you sure you want to update it?", "Yes, update", "Cancel", cancelDatePick);
+}
+
 function resetShiftFields() {
   currentRoute = "";
+  confirmedDate = "";
+  dayRows = [];
   shiftState.driver = "";
   shiftState.date = "";
   shiftState.start = "";
   shiftState.finish = "";
+  blankAllStops();
   ["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
     document.getElementById(id).value = "";
   });
