@@ -93,6 +93,42 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  header .mini.ghost {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.45);
+  }
+  .editor {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.45);
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 12px;
+    overflow: auto;
+  }
+  .editor-card {
+    width: min(860px, 100%);
+    background: white;
+    color: #111;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+  .editor-head, .editor-actions { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .editor-card h2 { margin: 0; font-size: 1.15rem; }
+  .editor-card label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; margin: 12px 0; }
+  .edit-stop { display: grid; grid-template-columns: 0.8fr 1.4fr 1.2fr auto; gap: 6px; margin-bottom: 6px; }
+  .edit-stop input { width: 100%; min-width: 0; padding: 8px; font-size: 14px; }
+  .editor .mini { background: var(--red); color: white; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+  .editor .mini.ghost { background: #f3f3f3; color: #111; border: 1px solid #ccc; }
+  .edit-remove { background: #fee; border: 1px solid #fcc; border-radius: 6px; cursor: pointer; }
+  #routeEditorNote { font-size: 13px; color: #444; }
+  @media (max-width: 700px) {
+    .edit-stop { grid-template-columns: 1fr; }
+  }
   .status-row {
     display: flex;
     align-items: center;
@@ -558,11 +594,31 @@
       <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-text" id="progressText">0 of 0 complete</div>
       <div id="shiftInfo" class="progress-text">Route, driver, date, and times are required.</div>
+      <button type="button" id="editRoutesBtn" class="mini ghost">Edit route list</button>
       <button type="button" id="submitDayBtn" class="mini">Submit</button>
     </div>
     <div id="submitStatus" class="progress-text"></div>
   </div>
 </header>
+
+<div id="routeEditor" class="editor">
+  <div class="editor-card">
+    <div class="editor-head">
+      <h2>Edit route list</h2>
+      <button type="button" id="closeRouteEditor" class="mini ghost">Close</button>
+    </div>
+    <label>Route
+      <select id="editRouteSelect"></select>
+    </label>
+    <div id="editStops"></div>
+    <div class="editor-actions">
+      <button type="button" id="addEditStop" class="mini ghost">Add stop</button>
+      <button type="button" id="saveRouteEditor" class="mini">Save route</button>
+    </div>
+    <p id="routeEditorNote"></p>
+  </div>
+</div>
+
 <div class="controls" id="workControls">
   <div class="search-wrap">
     <input type="search" class="search" id="search" placeholder="Search stops…" autocomplete="off">
@@ -986,9 +1042,9 @@ function applySavedStop(stop, savedStop) {
   if (savedStop) {
     stop.done = !!savedStop.done;
     stop.completedAt = savedStop.completedAt || null;
-    stop.overAmount = savedStop.overAmount || "";
-    stop.driverNotes = savedStop.driverNotes || "";
-    stop.savedComments = savedStop.savedComments || [];
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
   } else {
     stop.done = false;
     stop.completedAt = null;
@@ -1018,7 +1074,12 @@ function loadState() {
       if (dayData && dayData.specials && dayData.specials.length) specials = dayData.specials;
       if (dayData && dayData.shift) shift = dayData.shift;
     });
-    specialStops = currentRoute === "all" || keys.length ? specials : [];
+    specialStops = (currentRoute === "all" || keys.length ? specials : []).map(s => ({
+      ...s,
+      overAmount: "",
+      driverNotes: "",
+      savedComments: []
+    }));
     if (shift) {
       shiftState.start = shift.start || shiftState.start;
       shiftState.finish = shift.finish || shiftState.finish;
@@ -1078,15 +1139,8 @@ function renderSpecials() {
           <div class="account">Special</div>
           <input class="special-place" type="text" placeholder="Job / location" value="${stop.place || ''}" data-special="${i}">
           ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
-          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
-          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
-            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-special="${i}" style="flex:1; margin:0;">
-            <button class="save-special-amt" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-          </div>
-          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
-            <input class="driver-notes" type="text" placeholder="Notes" value="" data-special="${i}" style="flex:1; margin:0;">
-            <button class="save-special-notes" data-special="${i}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-          </div>
+          <input class="over-amt" type="text" placeholder="Amount over standard" value="${esc(stop.overAmount || '')}" data-special="${i}">
+          <input class="driver-notes" type="text" placeholder="Notes" value="${esc(stop.driverNotes || '')}" data-special="${i}">
           <button class="remove-special" data-special="${i}" style="margin-top:6px; padding:6px 10px; font-size:13px; background:#fee; border:1px solid #fcc; border-radius:6px; cursor:pointer;">Remove</button>
         </div>
       </div>
@@ -1241,15 +1295,8 @@ function render() {
           ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
           ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
           ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
-          ${(stop.savedComments || []).map(c => `<div class="notes">${c}</div>`).join('')}
-          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
-            <input class="over-amt" type="text" placeholder="Amount over standard" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
-            <button class="save-amt" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-          </div>
-          <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
-            <input class="driver-notes" type="text" placeholder="Driver notes" value="" data-idx="${realIdx}" data-route="${routeKey}" style="flex:1; margin:0;">
-            <button class="save-notes" data-idx="${realIdx}" data-route="${routeKey}" style="padding:8px 12px; background:var(--red); color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px;">✓</button>
-          </div>
+          <input class="over-amt" type="text" placeholder="Amount over standard" value="${esc(stop.overAmount || '')}" data-idx="${realIdx}" data-route="${routeKey}">
+          <input class="driver-notes" type="text" placeholder="Driver notes" value="${esc(stop.driverNotes || '')}" data-idx="${realIdx}" data-route="${routeKey}">
         </div>
       </div>
     `;
@@ -1283,47 +1330,18 @@ document.getElementById("confirmYes").addEventListener("click", () => {
 
 document.getElementById("confirmNo").addEventListener("click", hideConfirm);
 
+document.getElementById("stops").addEventListener("input", e => {
+  const input = e.target.closest(".over-amt, .driver-notes");
+  if (!input) return;
+  const el = input.closest(".stop");
+  if (!el) return;
+  const stop = routes[el.dataset.route] && routes[el.dataset.route].stops[parseInt(el.dataset.idx, 10)];
+  if (!stop) return;
+  if (input.classList.contains("over-amt")) stop.overAmount = input.value;
+  else stop.driverNotes = input.value;
+});
+
 document.getElementById("stops").addEventListener("click", e => {
-  const saveAmt = e.target.closest(".save-amt");
-  if (saveAmt) {
-    const idx = parseInt(saveAmt.dataset.idx);
-    const routeKey = saveAmt.dataset.route || currentRoute;
-    const stop = routes[routeKey] && routes[routeKey].stops[idx];
-    if (!stop) return;
-    const input = saveAmt.parentElement.querySelector(".over-amt");
-    const val = (input.value || "").trim();
-    if (val) {
-      if (!stop.savedComments) stop.savedComments = [];
-      stop.savedComments.push("Amount over standard: " + val);
-      stop.overAmount = (stop.overAmount ? stop.overAmount + "; " : "") + val;
-      input.value = "";
-      saveState();
-      reportToSheet(stop);
-      render();
-    }
-    return;
-  }
-
-  const saveNotes = e.target.closest(".save-notes");
-  if (saveNotes) {
-    const idx = parseInt(saveNotes.dataset.idx);
-    const routeKey = saveNotes.dataset.route || currentRoute;
-    const stop = routes[routeKey] && routes[routeKey].stops[idx];
-    if (!stop) return;
-    const input = saveNotes.parentElement.querySelector(".driver-notes");
-    const val = (input.value || "").trim();
-    if (val) {
-      if (!stop.savedComments) stop.savedComments = [];
-      stop.savedComments.push(val);
-      stop.driverNotes = (stop.driverNotes ? stop.driverNotes + "; " : "") + val;
-      input.value = "";
-      saveState();
-      reportToSheet(stop);
-      render();
-    }
-    return;
-  }
-
   const checkbox = e.target.closest(".checkbox");
   if (!checkbox) return;
   const stopEl = checkbox.closest(".stop");
@@ -1457,39 +1475,17 @@ function markRequiredFields() {
   });
 });
 
+document.getElementById("specialStops").addEventListener("input", e => {
+  const input = e.target.closest(".over-amt, .driver-notes");
+  if (!input) return;
+  const el = input.closest(".stop");
+  const stop = el && specialStops[parseInt(el.dataset.special, 10)];
+  if (!stop) return;
+  if (input.classList.contains("over-amt")) stop.overAmount = input.value;
+  else stop.driverNotes = input.value;
+});
+
 document.getElementById("specialStops").addEventListener("click", e => {
-  const saveAmt = e.target.closest(".save-special-amt");
-  if (saveAmt) {
-    const i = parseInt(saveAmt.dataset.special);
-    if (!specialStops[i]) return;
-    const input = saveAmt.parentElement.querySelector(".over-amt");
-    const val = (input.value || "").trim();
-    if (val) {
-      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
-      specialStops[i].savedComments.push("Amount over standard: " + val);
-      specialStops[i].overAmount = (specialStops[i].overAmount ? specialStops[i].overAmount + "; " : "") + val;
-      saveState();
-      renderSpecials();
-    }
-    return;
-  }
-
-  const saveNotes = e.target.closest(".save-special-notes");
-  if (saveNotes) {
-    const i = parseInt(saveNotes.dataset.special);
-    if (!specialStops[i]) return;
-    const input = saveNotes.parentElement.querySelector(".driver-notes");
-    const val = (input.value || "").trim();
-    if (val) {
-      if (!specialStops[i].savedComments) specialStops[i].savedComments = [];
-      specialStops[i].savedComments.push(val);
-      specialStops[i].driverNotes = (specialStops[i].driverNotes ? specialStops[i].driverNotes + "; " : "") + val;
-      saveState();
-      renderSpecials();
-    }
-    return;
-  }
-
   const addBtn = e.target.closest("#addSpecial");
   if (addBtn) {
     specialStops.push({ place: "", done: false, completedAt: null, overAmount: "", driverNotes: "" });
@@ -1584,6 +1580,7 @@ async function submitDay() {
     return;
   }
   status.classList.remove("error");
+  captureTypedNotes();
   saveState();
   btn.disabled = true;
   btn.textContent = "Submitting…";
@@ -1605,6 +1602,9 @@ async function submitDay() {
     await postRows(rows);
     status.textContent = `Submitted ${stops.length + specialStops.length} stops for ${shiftState.driver} on ${formatDate(shiftState.date)}.`;
     btn.textContent = "Submitted";
+    clearAmounts();
+    saveState();
+    resetShiftFields();
   } catch (e) {
     status.textContent = "Saved on this device. Could not reach the sheet.";
     btn.textContent = "Submit";
@@ -1923,9 +1923,274 @@ async function renderReport(download) {
   }
 }
 
+let routesShared = false;
+let editDraft = [];
+
+function setTyped(stop, field, value) {
+  if (!stop) return;
+  stop[field] = (value || "").trim();
+}
+
+function captureTypedNotes() {
+  document.querySelectorAll("#stops .stop").forEach(el => {
+    const stop = routes[el.dataset.route] && routes[el.dataset.route].stops[parseInt(el.dataset.idx, 10)];
+    if (!stop) return;
+    const amt = el.querySelector(".over-amt");
+    const notes = el.querySelector(".driver-notes");
+    setTyped(stop, "overAmount", amt && amt.value);
+    setTyped(stop, "driverNotes", notes && notes.value);
+  });
+  document.querySelectorAll("#specialStops .stop").forEach(el => {
+    const stop = specialStops[parseInt(el.dataset.special, 10)];
+    if (!stop) return;
+    const place = el.querySelector(".special-place");
+    if (place) stop.place = place.value || "";
+    const amt = el.querySelector(".over-amt");
+    const notes = el.querySelector(".driver-notes");
+    setTyped(stop, "overAmount", amt && amt.value);
+    setTyped(stop, "driverNotes", notes && notes.value);
+  });
+}
+
+function clearAmounts() {
+  Object.keys(routes).forEach(key => {
+    routes[key].stops.forEach(stop => {
+      stop.overAmount = "";
+      stop.driverNotes = "";
+      stop.savedComments = [];
+    });
+  });
+  specialStops.forEach(stop => {
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
+  });
+}
+
+function resetShiftFields() {
+  currentRoute = "";
+  shiftState.driver = "";
+  shiftState.date = "";
+  shiftState.start = "";
+  shiftState.finish = "";
+  ["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.querySelectorAll(".fld.missing").forEach(el => el.classList.remove("missing"));
+  searchTerm = "";
+  const search = document.getElementById("search");
+  if (search) search.value = "";
+  updateShiftInfo();
+  render();
+}
+
+function catalogFromRoutes() {
+  const catalog = {};
+  Object.keys(routes).forEach(key => {
+    catalog[key] = routes[key].stops.map(s => ({
+      account: s.account || "",
+      place: s.place || "",
+      notes: s.notes || "",
+      amt: s.amt || ""
+    }));
+  });
+  return catalog;
+}
+
+function loadLocalCatalog() {
+  try {
+    return JSON.parse(safeStorage.getItem("kasota-route-catalog") || "null");
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyRouteCatalog(catalog) {
+  if (!catalog) return;
+  Object.keys(routes).forEach(key => {
+    if (!Array.isArray(catalog[key])) return;
+    const prev = routes[key].stops || [];
+    routes[key].stops = catalog[key].filter(s => s && (s.place || s.account)).map(s => {
+      const old = prev.find(p => p.account === s.account && p.place === s.place) || {};
+      const stop = {
+        account: s.account || "",
+        place: s.place || "",
+        done: !!old.done,
+        completedAt: old.completedAt || null,
+        overAmount: old.overAmount || "",
+        driverNotes: old.driverNotes || "",
+        savedComments: old.savedComments || []
+      };
+      if (s.notes) stop.notes = s.notes;
+      if (s.amt) stop.amt = s.amt;
+      return stop;
+    });
+  });
+}
+
+function refreshAccountFilter() {
+  const sel = document.getElementById("accountFilter");
+  if (!sel) return;
+  const current = sel.value || "all";
+  const names = new Set();
+  Object.keys(routes).forEach(key => routes[key].stops.forEach(s => { if (s.account) names.add(s.account); }));
+  sel.innerHTML = `<option value="all">All</option>` + [...names].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === current) ? current : "all";
+  currentFilter = sel.value;
+}
+
+function rowsToCatalog(list) {
+  const catalog = {};
+  (list || []).forEach(row => {
+    const key = row.route || row["Route Key"];
+    if (!routes[key]) return;
+    if (!catalog[key]) catalog[key] = [];
+    catalog[key].push({
+      account: row.account || row.Account || "",
+      place: row.place || row.Place || "",
+      notes: row.notes || row.Notes || "",
+      amt: row.amt || row.Amount || ""
+    });
+  });
+  return catalog;
+}
+
+function loadSharedRoutes() {
+  const cb = "kasotaRoutes_" + Math.random().toString(36).slice(2);
+  const script = document.createElement("script");
+  let done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    try { delete window[cb]; } catch (e) {}
+    if (script.parentNode) script.parentNode.removeChild(script);
+  }
+  window[cb] = (payload) => {
+    if (payload && Array.isArray(payload.routes)) {
+      routesShared = true;
+      if (payload.routes.length) {
+        applyRouteCatalog(rowsToCatalog(payload.routes));
+        refreshAccountFilter();
+        loadState();
+        render();
+      }
+    }
+    finish();
+  };
+  script.onerror = finish;
+  script.src = REPORTING_URL + "?action=routes&callback=" + cb;
+  document.head.appendChild(script);
+  setTimeout(finish, 8000);
+}
+
+async function shareRouteCatalog() {
+  safeStorage.setItem("kasota-route-catalog", JSON.stringify(catalogFromRoutes()));
+  if (!routesShared || !REPORTING_URL) return;
+  await fetch(REPORTING_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ action: "saveRoutes", routes: catalogFromRoutes() })
+  });
+}
+
+function paintEditDraft() {
+  const box = document.getElementById("editStops");
+  if (!editDraft.length) {
+    box.innerHTML = `<p>No stops on this route yet.</p>`;
+    return;
+  }
+  box.innerHTML = editDraft.map((s, i) => `
+    <div class="edit-stop">
+      <input data-i="${i}" data-field="account" placeholder="Account" value="${esc(s.account)}">
+      <input data-i="${i}" data-field="place" placeholder="Place" value="${esc(s.place)}">
+      <input data-i="${i}" data-field="notes" placeholder="Route notes" value="${esc(s.notes)}">
+      <button type="button" class="edit-remove" data-i="${i}">Remove</button>
+    </div>
+  `).join("");
+}
+
+function loadEditDraft() {
+  const key = document.getElementById("editRouteSelect").value;
+  const route = routes[key];
+  editDraft = route ? route.stops.map(s => ({
+    account: s.account || "",
+    place: s.place || "",
+    notes: s.notes || "",
+    amt: s.amt || ""
+  })) : [];
+  paintEditDraft();
+}
+
+function openRouteEditor() {
+  const sel = document.getElementById("editRouteSelect");
+  sel.innerHTML = Object.keys(routes).map(key => `<option value="${key}">${esc(routes[key].name)}</option>`).join("");
+  const prefer = currentRoute && routes[currentRoute] ? currentRoute : Object.keys(routes)[0];
+  sel.value = prefer;
+  loadEditDraft();
+  document.getElementById("routeEditorNote").textContent = routesShared
+    ? "Save shares this list with everyone using the app."
+    : "Saved on this browser now. Update the Google script so everyone else gets the same list.";
+  document.getElementById("routeEditor").style.display = "flex";
+}
+
+document.getElementById("editRoutesBtn").addEventListener("click", openRouteEditor);
+document.getElementById("closeRouteEditor").addEventListener("click", () => {
+  document.getElementById("routeEditor").style.display = "none";
+});
+document.getElementById("editRouteSelect").addEventListener("change", loadEditDraft);
+document.getElementById("addEditStop").addEventListener("click", () => {
+  editDraft.push({ account: "", place: "", notes: "", amt: "" });
+  paintEditDraft();
+});
+document.getElementById("editStops").addEventListener("input", e => {
+  const input = e.target.closest("input");
+  if (!input) return;
+  const row = editDraft[Number(input.dataset.i)];
+  if (row) row[input.dataset.field] = input.value;
+});
+document.getElementById("editStops").addEventListener("click", e => {
+  const btn = e.target.closest(".edit-remove");
+  if (!btn) return;
+  editDraft.splice(Number(btn.dataset.i), 1);
+  paintEditDraft();
+});
+document.getElementById("saveRouteEditor").addEventListener("click", async () => {
+  const key = document.getElementById("editRouteSelect").value;
+  const note = document.getElementById("routeEditorNote");
+  if (!routes[key]) return;
+  const prev = routes[key].stops;
+  routes[key].stops = editDraft.filter(s => (s.place || s.account || "").trim()).map(s => {
+    const old = prev.find(p => p.account === s.account && p.place === s.place) || {};
+    const stop = {
+      account: (s.account || "").trim(),
+      place: (s.place || "").trim(),
+      done: !!old.done,
+      completedAt: old.completedAt || null,
+      overAmount: old.overAmount || "",
+      driverNotes: old.driverNotes || "",
+      savedComments: old.savedComments || []
+    };
+    if ((s.notes || "").trim()) stop.notes = s.notes.trim();
+    if ((s.amt || "").trim()) stop.amt = s.amt.trim();
+    return stop;
+  });
+  refreshAccountFilter();
+  if (currentRoute) render();
+  try {
+    await shareRouteCatalog();
+    note.textContent = routesShared ? "Saved and shared." : "Saved on this browser.";
+  } catch (e) {
+    note.textContent = "Saved on this browser. Could not reach the sheet.";
+  }
+});
+
 try {
+  applyRouteCatalog(loadLocalCatalog());
+  refreshAccountFilter();
   loadState();
   render();
+  loadSharedRoutes();
 } catch (err) {
   console.error(err);
   alert("App startup error: " + (err.message || err));
