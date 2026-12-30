@@ -1816,7 +1816,7 @@ async function renderReport(download) {
     renderDashboard([]);
     wrap.style.display = "none";
     table.innerHTML = "";
-    note.textContent = "Couldn't read the Google Sheet from this browser. In Kasota Salt App, deploy a new version of the same web app and set access to Anyone. Submits still go to that sheet.";
+    note.textContent = "The Google script is reachable, but this version has no doPost or doGet, so nothing is saved and reporting cannot read the sheet. Open Kasota Salt App, replace the code, then Deploy → Manage deployments → pencil → New version → Deploy. Execute as Me, access Anyone.";
     return;
   }
   const { driverFilter, routeFilter, dataRows } = recordsToRows(records);
