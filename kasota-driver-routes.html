@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kasota Salt • Driver Routes</title>
+<title>Kasota Salt • HQ</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <style>
@@ -29,39 +29,229 @@
   header {
     background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%);
     color: white;
-    padding: 16px 16px 12px;
+    padding: 8px 12px 8px;
+  }
+  .top-stack {
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 700;
-    font-size: 1.35rem;
+    font-size: 1.05rem;
     letter-spacing: -0.3px;
+    white-space: nowrap;
   }
   .brand-logo {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     background: var(--red);
-    border-radius: 8px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 1.4rem;
+    font-size: 1rem;
     color: white;
   }
-  .subtitle { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
-  .route-bar {
+  .subtitle { font-size: 0.75rem; opacity: 0.75; font-weight: 600; margin-left: 6px; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 1.45fr 1.5fr;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: end;
+  }
+  .fld {
+    font-size: 11px;
+    opacity: 0.9;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .inline { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .inline input { flex: 1; min-width: 0; }
+  header .mini {
+    padding: 6px 10px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .status-row {
     display: flex;
     align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .status-row .progress { flex: 1; margin-top: 0; }
+  .status-row #shiftInfo,
+  .status-row #progressText { margin: 0; white-space: nowrap; }
+  .status-row #shiftInfo { overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 860px) {
+    .field-row { grid-template-columns: 1fr 1fr; }
+    .fld-date, .fld-times { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .head-row { flex-wrap: wrap; }
+    .mode-bar { flex: 1 1 100%; }
+    .status-row { flex-wrap: wrap; }
+    .status-row #shiftInfo { flex: 1 1 100%; }
+  }
+  .mode-bar { display: flex; gap: 6px; margin-top: 0; flex: 0 1 280px; }
+  .mode-btn {
+    flex: 1;
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.35);
+    font-weight: 700;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .mode-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .report-panel {
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .report-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .report-actions {
+    display: flex;
     gap: 8px;
+    margin-top: 12px;
+  }
+  .report-actions button {
+    flex: 1;
+    background: var(--red);
+    color: white;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .report-note {
     margin-top: 10px;
-    flex-wrap: wrap;
+    font-size: 14px;
+    color: #444;
+  }
+  .report-wrap {
+    margin-top: 14px;
+    overflow: auto;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 720px;
+  }
+  .report-table th,
+  .report-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .report-table th {
+    background: #111;
+    color: white;
+    position: sticky;
+    top: 0;
+  }
+  .dash-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .dash-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .dash-card .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #666;
+  }
+  .dash-card .n {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-top: 4px;
+  }
+  .dash-card .sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .dash-legend { margin-top: 10px; font-size: 12px; color: #555; }
+  .dash-charts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .dash-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .dash-panel h3 { font-size: 14px; margin-bottom: 8px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(88px, 34%) 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin: 7px 0;
+    font-size: 13px;
+  }
+  .bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track {
+    height: 12px;
+    background: #ececec;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-track > span {
+    display: block;
+    height: 100%;
+    background: var(--red);
+  }
+  .bar-stat { font-variant-numeric: tabular-nums; color: #333; min-width: 52px; text-align: right; }
+  @media (min-width: 800px) {
+    .dash-cards { grid-template-columns: repeat(4, 1fr); }
+    .dash-charts { grid-template-columns: 1fr 1fr; }
   }
   select, input, button {
     font-size: 16px;
@@ -70,6 +260,7 @@
     padding: 10px 12px;
   }
   select { background: white; min-width: 180px; }
+  header select, header input { min-width: 0; width: 100%; padding: 6px 8px; font-size: 14px; }
   .progress {
     background: rgba(255,255,255,0.15);
     border-radius: 20px;
@@ -89,19 +280,59 @@
     opacity: 0.9;
   }
   .controls {
-    padding: 12px 16px;
+    padding: 8px 12px;
     background: white;
     border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 210px;
-    z-index: 90;
   }
-  .search {
+  .search-wrap { position: relative; margin-bottom: 6px; }
+  .search { width: 100%; margin-bottom: 0; padding: 8px 10px; font-size: 15px; }
+  .suggest {
+    display: none;
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(100% + 4px);
+    z-index: 80;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 260px;
+    overflow: auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  }
+  .suggest.open { display: block; }
+  .suggest button {
+    display: block;
     width: 100%;
-    margin-bottom: 10px;
-    padding: 12px;
-    font-size: 16px;
+    text-align: left;
+    background: white;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid #eee;
+    padding: 8px 10px;
+    font-size: 14px;
+    cursor: pointer;
   }
+  .suggest button:last-child { border-bottom: none; }
+  .suggest button.active, .suggest button:hover { background: #f4f4f4; }
+  .suggest .sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #666;
+  }
+  .filter-row { display: flex; gap: 8px; }
+  .filter-row label {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .filter-row select { width: 100%; min-width: 0; padding: 6px 8px; font-size: 14px; }
   .filters {
     display: flex;
     gap: 6px;
@@ -273,100 +504,111 @@
 </style>
 </head>
 <body>
+<div class="top-stack">
 <header>
-  <div class="brand">
-    <div class="brand-logo">K</div>
-    <div>
-      Kasota Salt
-      <div class="subtitle">Driver Routes</div>
+  <div class="head-row">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <div>Kasota Salt<span class="subtitle">HQ</span></div>
+    </div>
+    <div class="mode-bar">
+      <button type="button" id="modeSubmit" class="mode-btn active">Submit Data</button>
+      <button type="button" id="modeReport" class="mode-btn">Reporting</button>
     </div>
   </div>
-  <div class="route-bar">
-    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:160px;">
-      Route
-      <select id="routeSelect">
-        <option value="all" selected>All Routes</option>
-        <option value="downtown">Downtown / 3rd Ave</option>
-        <option value="ne-mankato">NE Mankato</option>
-        <option value="north-mankato">North Mankato</option>
-        <option value="madison">Madison Ave</option>
-        <option value="lake-crystal">Lake Crystal / St. Peter</option>
-      </select>
-    </label>
-    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; min-width:120px;">
-      Driver
-      <select id="driverSelect">
-        <option value="Jamison">Jamison</option>
-        <option value="Joey B">Joey B</option>
-        <option value="Nick E">Nick E</option>
-        <option value="Nolan">Nolan</option>
-        <option value="Tim Fuller">Tim Fuller</option>
-        <option value="Tucker N">Tucker N</option>
-        <option value="Tyler A">Tyler A</option>
-        <option value="Wyatt">Wyatt</option>
-      </select>
-    </label>
+  <div id="workSection">
+    <div class="field-row">
+      <label class="fld">Route
+        <select id="routeSelect">
+          <option value="all" selected>All Routes</option>
+          <option value="downtown">Downtown / 3rd Ave</option>
+          <option value="ne-mankato">NE Mankato</option>
+          <option value="north-mankato">North Mankato</option>
+          <option value="madison">Madison Ave</option>
+          <option value="lake-crystal">Lake Crystal / St. Peter</option>
+        </select>
+      </label>
+      <label class="fld">Driver
+        <select id="driverSelect">
+          <option value="Jamison">Jamison</option>
+          <option value="Joey B">Joey B</option>
+          <option value="Nick E">Nick E</option>
+          <option value="Nolan">Nolan</option>
+          <option value="Tim Fuller">Tim Fuller</option>
+          <option value="Tucker N">Tucker N</option>
+          <option value="Tyler A">Tyler A</option>
+          <option value="Wyatt">Wyatt</option>
+        </select>
+      </label>
+      <label class="fld fld-date">Date
+        <span class="inline">
+          <input type="date" id="workDate" value="2026-12-17">
+          <button type="button" id="loadDateBtn" class="mini">Load</button>
+        </span>
+      </label>
+      <label class="fld fld-times">Start / Stop
+        <span class="inline">
+          <input type="time" id="startTime" value="06:00">
+          <input type="time" id="finishTime" value="14:00">
+          <button type="button" id="setTimesBtn" class="mini">Set</button>
+        </span>
+      </label>
+    </div>
+    <div class="status-row">
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 of 0 complete</div>
+      <div id="shiftInfo" class="progress-text">Driver: Jamison • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
+      <button type="button" id="submitDayBtn" class="mini">Submit</button>
+    </div>
+    <div id="submitStatus" class="progress-text"></div>
   </div>
-  <div class="route-bar" style="margin-top:8px;">
-    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px;">
-      Date
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input type="date" id="workDate" value="2026-12-17" style="flex:1; min-width:0;">
-        <button id="loadDateBtn" style="padding:10px 14px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; white-space:nowrap;">Load</button>
-      </div>
-    </label>
-    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
-      Start
-      <input type="time" id="startTime" value="06:00">
-    </label>
-    <label style="font-size:13px; opacity:0.9; display:flex; flex-direction:column; gap:4px; flex:1; min-width:100px;">
-      Stop
-      <input type="time" id="finishTime" value="14:00">
-    </label>
-  </div>
-  <div id="shiftInfo" class="progress-text" style="margin-top:6px;">Driver: Jamison • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
-  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="progress-text" id="progressText">0 of 0 complete</div>
-  <button id="exportBtn" style="margin-top:10px; padding:10px 16px; background:var(--red); color:white; border:none; border-radius:8px; font-size:15px; cursor:pointer; width:100%;">Export Report</button>
 </header>
-
-<div class="controls">
-  <input type="search" class="search" id="search" placeholder="Search stops…">
-  <div class="filters" id="filters">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="Tony Marble">Tony Marble</button>
-    <button class="filter-btn" data-filter="Caretakers">Caretakers</button>
-    <button class="filter-btn" data-filter="Dan May">Dan May</button>
-    <button class="filter-btn" data-filter="Nielsen">Nielsen</button>
-    <button class="filter-btn" data-filter="Drummer">Drummer</button>
-    <button class="filter-btn" data-filter="Chambers">Chambers</button>
-    <button class="filter-btn" data-filter="Yenish">Yenish</button>
-    <button class="filter-btn" data-filter="DMI">DMI</button>
+<div class="controls" id="workControls">
+  <div class="search-wrap">
+    <input type="search" class="search" id="search" placeholder="Search stops…" autocomplete="off">
+    <div class="suggest" id="suggestions"></div>
   </div>
-  <div class="filters" id="statusFilters" style="margin-top:8px;">
-    <button class="filter-btn active" data-status="all">All Status</button>
-    <button class="filter-btn" data-status="completed">Completed</button>
-    <button class="filter-btn" data-status="incomplete">Not Completed</button>
+  <div class="filter-row">
+    <label>Account
+      <select id="accountFilter">
+        <option value="all">All</option>
+        <option value="Tony Marble">Tony Marble</option>
+        <option value="Caretakers">Caretakers</option>
+        <option value="Dan May">Dan May</option>
+        <option value="Nielsen">Nielsen</option>
+        <option value="Drummer">Drummer</option>
+        <option value="Chambers">Chambers</option>
+        <option value="Yenish">Yenish</option>
+        <option value="DMI">DMI</option>
+      </select>
+    </label>
+    <label>Status
+      <select id="statusFilter">
+        <option value="all">All</option>
+        <option value="completed">Completed</option>
+        <option value="incomplete">Not completed</option>
+      </select>
+    </label>
   </div>
+</div>
 </div>
 
 <div class="stops" id="stops"></div>
 <div id="specialStops"></div>
 
-<div id="exportOverlay" class="confirm-overlay" style="display:none;">
-  <div class="confirm-box" style="text-align:left; max-width:360px;">
-    <p style="font-weight:700; font-size:17px; margin-bottom:12px;">Export Report</p>
-    <label style="display:block; margin-bottom:8px; font-size:14px;">
+<div id="reportView" class="report-panel" style="display:none;">
+  <div class="report-grid">
+    <label>
       Date From
-      <input type="date" id="exportDateFrom" style="width:100%; margin-top:4px;">
+      <input type="date" id="exportDateFrom">
     </label>
-    <label style="display:block; margin-bottom:8px; font-size:14px;">
+    <label>
       Date To
-      <input type="date" id="exportDateTo" style="width:100%; margin-top:4px;">
+      <input type="date" id="exportDateTo">
     </label>
-    <label style="display:block; margin-bottom:8px; font-size:14px;">
+    <label>
       Driver
-      <select id="exportDriver" style="width:100%; margin-top:4px;">
+      <select id="exportDriver">
         <option value="all">All Drivers</option>
         <option value="Jamison">Jamison</option>
         <option value="Joey B">Joey B</option>
@@ -378,9 +620,9 @@
         <option value="Wyatt">Wyatt</option>
       </select>
     </label>
-    <label style="display:block; margin-bottom:14px; font-size:14px;">
+    <label>
       Route
-      <select id="exportRoute" style="width:100%; margin-top:4px;">
+      <select id="exportRoute">
         <option value="all">All Routes</option>
         <option value="downtown">Downtown / 3rd Ave</option>
         <option value="lake-crystal">Lake Crystal / St. Peter</option>
@@ -389,10 +631,23 @@
         <option value="north-mankato">North Mankato</option>
       </select>
     </label>
-    <div style="text-align:center;">
-      <button class="confirm-yes" id="exportGo">Export</button>
-      <button class="confirm-no" id="exportCancel">Cancel</button>
-    </div>
+  </div>
+  <div class="report-actions">
+    <button type="button" id="exportGo">Update Dashboard</button>
+    <button type="button" id="exportDownload" style="background:#111;">Download CSV</button>
+  </div>
+  <div id="reportNote" class="report-note">Reporting reads the Google Sheet, not this browser.</div>
+  <a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1OHXFJnWhBVfzG0h_Wx5DT4wGGx1r2QHwR0TDNOeuRYw/edit" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; color:#c8102e; font-weight:700;">Open the sheet</a>
+  <div id="dashCards" class="dash-cards"></div>
+  <div class="dash-legend">Bar length is how many stops. Red is the share already completed.</div>
+  <div class="dash-charts">
+    <section class="dash-panel"><h3>By day</h3><div id="dashDays"></div></section>
+    <section class="dash-panel"><h3>By route</h3><div id="dashRoutes"></div></section>
+    <section class="dash-panel"><h3>By driver</h3><div id="dashDrivers"></div></section>
+    <section class="dash-panel"><h3>By account</h3><div id="dashAccounts"></div></section>
+  </div>
+  <div class="report-wrap" id="reportWrap" style="display:none;">
+    <table class="report-table" id="reportTable"></table>
   </div>
 </div>
 <div id="confirmOverlay" class="confirm-overlay" style="display:none;">
@@ -433,6 +688,8 @@ try {
 
 // Paste your Google Apps Script Web App URL here after deploying
 const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-n2AaWijcx2h-n0dTudGES16K5tBpX5yfl_eXM0aDjEUWOvGVz_zg/exec';
+const SHEET_ID = "1OHXFJnWhBVfzG0h_Wx5DT4wGGx1r2QHwR0TDNOeuRYw";
+const SHEET_TAB = "Driver Reports";
 
 async function reportToSheet(stop, extra = {}) {
   if (!REPORTING_URL) return;
@@ -450,6 +707,7 @@ async function reportToSheet(stop, extra = {}) {
     overAmount: stop.overAmount || '',
     driverNotes: stop.driverNotes || '',
     savedComments: (stop.savedComments || []).join(' | '),
+    updatedBy: '',
     ...extra
   };
   try {
@@ -666,6 +924,8 @@ let currentRoute = "all";
 let currentFilter = "all";
 let currentStatus = "all";
 let searchTerm = "";
+let suggestIndex = -1;
+let suggestItems = [];
 let shiftState = {
   driver: "Jamison",
   date: "2026-12-17",
@@ -711,43 +971,42 @@ function resetStopsToBlank() {
   });
 }
 
-function loadState() {
-  if (currentRoute === "all") {
-    updateShiftInfo();
-    return;
+function applySavedStop(stop, savedStop) {
+  if (savedStop) {
+    stop.done = !!savedStop.done;
+    stop.completedAt = savedStop.completedAt || null;
+    stop.overAmount = savedStop.overAmount || "";
+    stop.driverNotes = savedStop.driverNotes || "";
+    stop.savedComments = savedStop.savedComments || [];
+  } else {
+    stop.done = false;
+    stop.completedAt = null;
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
   }
+}
+
+function loadState() {
   try {
     const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
-    const key = getStorageKey();
-    const dayData = allData[key] || null;
-
-    if (dayData && dayData.stops) {
-      routes[currentRoute].stops.forEach((s, i) => {
-        const savedStop = dayData.stops[i];
-        if (savedStop) {
-          s.done = !!savedStop.done;
-          s.completedAt = savedStop.completedAt || null;
-          s.overAmount = savedStop.overAmount || "";
-          s.driverNotes = savedStop.driverNotes || "";
-          s.savedComments = savedStop.savedComments || [];
-        } else {
-          s.done = false;
-          s.completedAt = null;
-          s.overAmount = "";
-          s.driverNotes = "";
-          s.savedComments = [];
-        }
+    const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
+    let specials = [];
+    let shift = null;
+    keys.forEach(routeKey => {
+      const key = `${shiftState.date || "default"}|${shiftState.driver || "unknown"}|${routeKey}`;
+      const dayData = allData[key] || null;
+      routes[routeKey].stops.forEach((s, i) => {
+        applySavedStop(s, dayData && dayData.stops ? dayData.stops[i] : null);
       });
-      specialStops = dayData.specials || [];
-    } else {
-      resetStopsToBlank();
-      specialStops = [];
-    }
-
-    if (dayData && dayData.shift) {
-      shiftState.start = dayData.shift.start || shiftState.start;
-      shiftState.finish = dayData.shift.finish || shiftState.finish;
+      if (dayData && dayData.specials && dayData.specials.length) specials = dayData.specials;
+      if (dayData && dayData.shift) shift = dayData.shift;
+    });
+    specialStops = currentRoute === "all" || keys.length ? specials : [];
+    if (shift) {
+      shiftState.start = shift.start || shiftState.start;
+      shiftState.finish = shift.finish || shiftState.finish;
       document.getElementById("startTime").value = shiftState.start;
       document.getElementById("finishTime").value = shiftState.finish;
     }
@@ -758,30 +1017,30 @@ function loadState() {
 }
 
 function saveState() {
-  if (currentRoute === "all") return;
   try {
     const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
-    const key = getStorageKey();
-
-    allData[key] = {
-      stops: routes[currentRoute].stops.map(s => ({
-        done: !!s.done,
-        completedAt: s.completedAt || null,
-        overAmount: s.overAmount || "",
-        driverNotes: s.driverNotes || "",
-        savedComments: s.savedComments || []
-      })),
-      specials: specialStops.map(s => ({
-        ...s,
-        savedComments: s.savedComments || []
-      })),
-      shift: {
-        start: shiftState.start,
-        finish: shiftState.finish
-      }
-    };
-
+    const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
+    keys.forEach((routeKey, index) => {
+      const key = `${shiftState.date || "default"}|${shiftState.driver || "unknown"}|${routeKey}`;
+      const prev = allData[key] || {};
+      allData[key] = {
+        stops: routes[routeKey].stops.map(s => ({
+          done: !!s.done,
+          completedAt: s.completedAt || null,
+          overAmount: s.overAmount || "",
+          driverNotes: s.driverNotes || "",
+          savedComments: s.savedComments || []
+        })),
+        specials: (currentRoute === "all" ? index === 0 : true)
+          ? specialStops.map(s => ({ ...s, savedComments: s.savedComments || [] }))
+          : (prev.specials || []),
+        shift: {
+          start: shiftState.start,
+          finish: shiftState.finish
+        }
+      };
+    });
     safeStorage.setItem("kasota-routes", JSON.stringify(allData));
   } catch (e) {
     // localStorage unavailable
@@ -861,6 +1120,67 @@ function getAllStops() {
     });
   });
   return combined;
+}
+
+function suggestionPool() {
+  let list = getAllStops();
+  if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
+  if (currentStatus === "completed") list = list.filter(s => s.done);
+  else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
+  specialStops.forEach(s => {
+    if (s.place) list.push({ account: "Special", place: s.place, notes: s.driverNotes || "", _routeName: "Special" });
+  });
+  return list;
+}
+
+function updateSuggestions() {
+  const box = document.getElementById("suggestions");
+  const q = searchTerm.trim().toLowerCase();
+  suggestIndex = -1;
+  suggestItems = [];
+  if (!q) {
+    box.classList.remove("open");
+    box.innerHTML = "";
+    return;
+  }
+  const seen = new Set();
+  suggestionPool().forEach(s => {
+    const place = s.place || "";
+    const account = s.account || "";
+    const route = s._routeName || "";
+    const hay = (place + " " + account + " " + route + " " + (s.notes || "")).toLowerCase();
+    if (!hay.includes(q)) return;
+    const key = (account + "|" + place).toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const rank = place.toLowerCase().startsWith(q) ? 0 : place.toLowerCase().includes(q) ? 1 : 2;
+    suggestItems.push({ place, account, route, rank });
+  });
+  suggestItems.sort((a, b) => a.rank - b.rank || a.place.localeCompare(b.place));
+  suggestItems = suggestItems.slice(0, 8);
+  if (!suggestItems.length) {
+    box.classList.remove("open");
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = suggestItems.map((m, i) =>
+    `<button type="button" data-i="${i}"><span class="sub">${esc(m.account)}${m.route ? " · " + esc(m.route) : ""}</span>${esc(m.place)}</button>`
+  ).join("");
+  box.classList.add("open");
+}
+
+function paintSuggestActive() {
+  document.querySelectorAll("#suggestions button").forEach((btn, i) => {
+    btn.classList.toggle("active", i === suggestIndex);
+  });
+}
+
+function pickSuggestion(item) {
+  searchTerm = item.place;
+  document.getElementById("search").value = item.place;
+  document.getElementById("suggestions").classList.remove("open");
+  suggestIndex = -1;
+  render();
 }
 
 function getFilteredStops() {
@@ -1020,22 +1340,49 @@ document.getElementById("stops").addEventListener("input", e => {
 
 document.getElementById("search").addEventListener("input", e => {
   searchTerm = e.target.value;
+  updateSuggestions();
   render();
 });
 
-document.getElementById("filters").addEventListener("click", e => {
-  if (!e.target.classList.contains("filter-btn")) return;
-  document.querySelectorAll("#filters .filter-btn").forEach(b => b.classList.remove("active"));
-  e.target.classList.add("active");
-  currentFilter = e.target.dataset.filter;
+document.getElementById("search").addEventListener("keydown", e => {
+  const open = document.getElementById("suggestions").classList.contains("open");
+  if (!open) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    suggestIndex = Math.min(suggestItems.length - 1, suggestIndex + 1);
+    paintSuggestActive();
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    suggestIndex = Math.max(0, suggestIndex - 1);
+    paintSuggestActive();
+  } else if (e.key === "Enter" && suggestIndex >= 0) {
+    e.preventDefault();
+    pickSuggestion(suggestItems[suggestIndex]);
+  } else if (e.key === "Escape") {
+    document.getElementById("suggestions").classList.remove("open");
+  }
+});
+
+document.getElementById("suggestions").addEventListener("mousedown", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  e.preventDefault();
+  pickSuggestion(suggestItems[Number(btn.dataset.i)]);
+});
+
+document.getElementById("search").addEventListener("blur", () => {
+  setTimeout(() => document.getElementById("suggestions").classList.remove("open"), 150);
+});
+
+document.getElementById("accountFilter").addEventListener("change", e => {
+  currentFilter = e.target.value;
+  updateSuggestions();
   render();
 });
 
-document.getElementById("statusFilters").addEventListener("click", e => {
-  if (!e.target.classList.contains("filter-btn")) return;
-  document.querySelectorAll("#statusFilters .filter-btn").forEach(b => b.classList.remove("active"));
-  e.target.classList.add("active");
-  currentStatus = e.target.dataset.status;
+document.getElementById("statusFilter").addEventListener("change", e => {
+  currentStatus = e.target.value;
+  updateSuggestions();
   render();
 });
 
@@ -1059,14 +1406,11 @@ document.getElementById("loadDateBtn").addEventListener("click", () => {
   render();
 });
 
-document.getElementById("startTime").addEventListener("change", e => {
-  shiftState.start = e.target.value;
-  updateShiftInfo();
-  saveState();
-});
-
-document.getElementById("finishTime").addEventListener("change", e => {
-  shiftState.finish = e.target.value;
+document.getElementById("setTimesBtn").addEventListener("click", () => {
+  const start = document.getElementById("startTime").value;
+  const finish = document.getElementById("finishTime").value;
+  if (start) shiftState.start = start;
+  if (finish) shiftState.finish = finish;
   updateShiftInfo();
   saveState();
 });
@@ -1146,79 +1490,257 @@ document.getElementById("specialStops").addEventListener("input", e => {
   // Special fields are saved when the ✓ button is tapped
 });
 
-const exportBtn = document.getElementById("exportBtn");
-if (exportBtn) {
-  exportBtn.addEventListener("click", () => {
-    const today = shiftState.date || new Date().toISOString().slice(0,10);
-    document.getElementById("exportDateFrom").value = today;
-    document.getElementById("exportDateTo").value = today;
-    document.getElementById("exportDriver").value = shiftState.driver || "all";
-    document.getElementById("exportRoute").value = currentRoute || "all";
-    document.getElementById("exportOverlay").style.display = "flex";
+function setMode(mode) {
+  const reporting = mode === "report";
+  document.getElementById("modeSubmit").classList.toggle("active", !reporting);
+  document.getElementById("modeReport").classList.toggle("active", reporting);
+  document.getElementById("workSection").style.display = reporting ? "none" : "";
+  document.getElementById("workControls").style.display = reporting ? "none" : "";
+  document.getElementById("stops").style.display = reporting ? "none" : "";
+  document.getElementById("specialStops").style.display = reporting ? "none" : "";
+  const footer = document.querySelector("footer");
+  if (footer) footer.style.display = reporting ? "none" : "";
+  document.getElementById("reportView").style.display = reporting ? "" : "none";
+  if (reporting) {
+    const fromEl = document.getElementById("exportDateFrom");
+    const toEl = document.getElementById("exportDateTo");
+    if (!fromEl.value || !toEl.value) {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 90);
+      const iso = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      };
+      if (!fromEl.value) fromEl.value = iso(start);
+      if (!toEl.value) toEl.value = iso(end);
+    }
+    renderReport(false);
+  }
+}
+
+document.getElementById("modeSubmit").addEventListener("click", () => setMode("submit"));
+document.getElementById("modeReport").addEventListener("click", () => setMode("report"));
+
+document.getElementById("submitDayBtn").addEventListener("click", submitDay);
+
+async function submitDay() {
+  saveState();
+  const btn = document.getElementById("submitDayBtn");
+  const status = document.getElementById("submitStatus");
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+  const stops = getAllStops();
+  try {
+    for (const stop of stops) {
+      await reportToSheet(stop, { route: stop._routeName || "" });
+    }
+    for (const stop of specialStops) {
+      await reportToSheet({
+        account: "Special",
+        place: stop.place || "",
+        notes: "",
+        done: !!stop.done,
+        completedAt: stop.completedAt || "",
+        overAmount: stop.overAmount || "",
+        driverNotes: stop.driverNotes || "",
+        savedComments: stop.savedComments || []
+      }, { route: "Special" });
+    }
+    status.textContent = `Submitted ${stops.length + specialStops.length} stops for ${shiftState.driver} on ${formatDate(shiftState.date)}.`;
+    btn.textContent = "Submitted";
+  } catch (e) {
+    status.textContent = "Saved on this device. Could not reach the sheet.";
+    btn.textContent = "Submit";
+  }
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = "Submit";
+  }, 1400);
+}
+
+document.getElementById("exportGo").addEventListener("click", () => renderReport(false));
+document.getElementById("exportDownload").addEventListener("click", () => renderReport(true));
+
+function normalizeDate(value) {
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return "";
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[1] + "-" + iso[2] + "-" + iso[3];
+  const gviz = s.match(/^Date\((\d+),(\d+),(\d+)/);
+  if (gviz) {
+    return gviz[1] + "-" + String(Number(gviz[2]) + 1).padStart(2, "0") + "-" + String(gviz[3]).padStart(2, "0");
+  }
+  const mdy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (mdy) return mdy[3] + "-" + mdy[1].padStart(2, "0") + "-" + mdy[2].padStart(2, "0");
+  const parsed = new Date(s);
+  if (!isNaN(parsed.getTime())) {
+    return parsed.getFullYear() + "-" + String(parsed.getMonth() + 1).padStart(2, "0") + "-" + String(parsed.getDate()).padStart(2, "0");
+  }
+  return s;
+}
+
+function field(record, name) {
+  if (!record) return "";
+  if (record[name] != null && record[name] !== "") return record[name];
+  const key = Object.keys(record).find(k => String(k).trim().toLowerCase() === name.toLowerCase());
+  return key ? record[key] : "";
+}
+
+function routeMatches(filter, routeName) {
+  if (!filter || filter === "all") return true;
+  const named = (routes[filter] && routes[filter].name) || filter;
+  return routeName === filter || routeName === named;
+}
+
+function parseStamp(value) {
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return 0;
+  const gviz = s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
+  if (gviz) {
+    return new Date(Number(gviz[1]), Number(gviz[2]), Number(gviz[3]), Number(gviz[4] || 0), Number(gviz[5] || 0), Number(gviz[6] || 0)).getTime();
+  }
+  const t = Date.parse(s);
+  return isNaN(t) ? 0 : t;
+}
+
+function formatStamp(value) {
+  const ms = parseStamp(value);
+  if (!ms) return String(value || "");
+  return new Date(ms).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
   });
 }
-document.getElementById("exportCancel").addEventListener("click", () => {
-  document.getElementById("exportOverlay").style.display = "none";
-});
-document.getElementById("exportGo").addEventListener("click", runExport);
 
-function runExport() {
+function recordsToRows(records) {
   const from = document.getElementById("exportDateFrom").value;
   const to = document.getElementById("exportDateTo").value;
   const driverFilter = document.getElementById("exportDriver").value;
   const routeFilter = document.getElementById("exportRoute").value;
-  document.getElementById("exportOverlay").style.display = "none";
-
-  let allData = {};
-  try {
-    allData = JSON.parse(safeStorage.getItem("kasota-routes") || "{}");
-  } catch (e) { allData = {}; }
-
-  const rows = [];
-  rows.push(["Kasota Salt - Report"]);
-  rows.push(["Generated", new Date().toLocaleString()]);
-  rows.push(["Date From", from || "any"]);
-  rows.push(["Date To", to || "any"]);
-  rows.push(["Driver Filter", driverFilter]);
-  rows.push(["Route Filter", routeFilter]);
-  rows.push([]);
-  rows.push(["Date", "Driver", "Route", "Account", "Place", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments"]);
-
-  Object.keys(allData).forEach(key => {
-    const parts = key.split("|");
-    if (parts.length < 3) return;
-    const [date, driver, routeKey] = parts;
-    if (from && date < from) return;
-    if (to && date > to) return;
+  const latest = new Map();
+  (records || []).forEach(record => {
+    const date = normalizeDate(field(record, "Date"));
+    const driver = String(field(record, "Driver") || "");
+    const routeName = String(field(record, "Route") || "");
+    if (!date && !driver && !routeName && !field(record, "Place")) return;
+    if (from && date && date < from) return;
+    if (to && date && date > to) return;
     if (driverFilter !== "all" && driver !== driverFilter) return;
-    if (routeFilter !== "all" && routeKey !== routeFilter) return;
-
-    const day = allData[key];
-    const routeName = (routes[routeKey] && routes[routeKey].name) || routeKey;
-    const baseStops = (routes[routeKey] && routes[routeKey].stops) || [];
-    (day.stops || []).forEach((s, i) => {
-      const base = baseStops[i] || {};
-      rows.push([
-        date,
-        driver,
-        routeName,
-        base.account || s.account || "",
-        base.place || s.place || "",
-        base.notes || s.notes || "",
-        s.done ? "Yes" : "No",
-        s.completedAt ? new Date(s.completedAt).toLocaleString() : "",
-        s.overAmount || "",
-        s.driverNotes || "",
-        (s.savedComments || []).join(" | ")
-      ]);
-    });
+    if (!routeMatches(routeFilter, routeName)) return;
+    const updatedRaw = field(record, "Last Updated") || field(record, "Timestamp") || "";
+    const row = [
+      date,
+      driver,
+      routeName,
+      String(field(record, "Account") || ""),
+      String(field(record, "Place") || ""),
+      String(field(record, "Route Notes") || ""),
+      String(field(record, "Completed") || "No"),
+      String(field(record, "Completed At") || ""),
+      String(field(record, "Amount Over Standard") || ""),
+      String(field(record, "Driver Notes") || ""),
+      String(field(record, "Saved Comments") || ""),
+      formatStamp(updatedRaw),
+      String(field(record, "Updated By") || "")
+    ];
+    row._stamp = parseStamp(updatedRaw);
+    const key = [date, driver, routeName, row[3], row[4]].join("|").toLowerCase();
+    const prev = latest.get(key);
+    if (!prev || row._stamp >= prev._stamp) latest.set(key, row);
   });
+  const dataRows = [...latest.values()].sort((a, b) => String(b[0]).localeCompare(String(a[0])) || b._stamp - a._stamp);
+  return { from, to, driverFilter, routeFilter, dataRows };
+}
 
-  if (rows.length <= 9) {
-    rows.push(["No data found for the selected filters."]);
+function loadGviz() {
+  return new Promise((resolve, reject) => {
+    window.google = window.google || {};
+    window.google.visualization = window.google.visualization || {};
+    let done = false;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => finish(new Error("timeout")), 10000);
+    function cleanup() {
+      clearTimeout(timer);
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(err, value) {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (err) reject(err);
+      else resolve(value);
+    }
+    window.google.visualization.Query = {
+      setResponse(resp) {
+        if (!resp || resp.status !== "ok" || !resp.table) {
+          finish(new Error("gviz"));
+          return;
+        }
+        const headers = (resp.table.cols || []).map(col => col.label || "");
+        const records = (resp.table.rows || []).map(row => {
+          const obj = {};
+          headers.forEach((header, i) => {
+            const cell = row.c && row.c[i];
+            if (!cell) obj[header] = "";
+            else if (cell.f != null && cell.f !== "") obj[header] = cell.f;
+            else obj[header] = cell.v == null ? "" : cell.v;
+          });
+          return obj;
+        });
+        finish(null, records);
+      }
+    };
+    script.onerror = () => finish(new Error("network"));
+    script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&headers=1&sheet=" + encodeURIComponent(SHEET_TAB);
+    document.head.appendChild(script);
+  });
+}
+
+function loadScriptRows() {
+  return new Promise((resolve, reject) => {
+    const cb = "kasotaCb_" + Math.random().toString(36).slice(2);
+    let done = false;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => finish(new Error("timeout")), 10000);
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (e) {}
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(err, value) {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (err) reject(err);
+      else resolve(value);
+    }
+    window[cb] = (payload) => {
+      if (!payload || !Array.isArray(payload.rows)) finish(new Error("old script"));
+      else finish(null, payload.rows);
+    };
+    script.onerror = () => finish(new Error("network"));
+    script.onload = () => setTimeout(() => finish(new Error("empty")), 400);
+    script.src = REPORTING_URL + "?action=rows&callback=" + cb;
+    document.head.appendChild(script);
+  });
+}
+
+async function loadSheetRecords() {
+  try {
+    return await loadGviz();
+  } catch (e) {
+    return await loadScriptRows();
   }
+}
 
-  const csv = rows.map(row =>
+function rowsToCsv(rows) {
+  return rows.map(row =>
     row.map(cell => {
       const str = String(cell == null ? "" : cell);
       return str.includes(",") || str.includes('"') || str.includes("\n")
@@ -1226,9 +1748,110 @@ function runExport() {
         : str;
     }).join(",")
   ).join("\n");
+}
 
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";");
+}
+
+function groupReport(rows, index) {
+  const map = new Map();
+  rows.forEach(row => {
+    const key = row[index] || "—";
+    if (!map.has(key)) map.set(key, { done: 0, total: 0, over: 0 });
+    const group = map.get(key);
+    group.total += 1;
+    if (row[6] === "Yes") group.done += 1;
+    if (row[8]) group.over += 1;
+  });
+  return [...map.entries()];
+}
+
+function barChart(groups, sort) {
+  const list = groups.slice().sort(sort);
+  if (!list.length) return '<p class="report-note">Nothing submitted in this range.</p>';
+  const max = Math.max(...list.map(([, group]) => group.total), 1);
+  return list.map(([name, group]) => {
+    const pct = group.total ? Math.round((group.done / group.total) * 100) : 0;
+    const width = Math.max(8, Math.round((group.total / max) * 100));
+    return `<div class="bar-row">
+      <div class="bar-name">${esc(name)}</div>
+      <div class="bar-track" style="width:${width}%" title="${pct}% complete"><span style="width:${pct}%"></span></div>
+      <div class="bar-stat">${group.done}/${group.total}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderDashboard(dataRows) {
+  const total = dataRows.length;
+  const done = dataRows.filter(row => row[6] === "Yes").length;
+  const over = dataRows.filter(row => row[8]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const cards = [
+    ["Stops", total, "in range"],
+    ["Completed", done, pct + "%"],
+    ["Open", total - done, "not completed"],
+    ["Over standard", over, "stops with an amount"]
+  ];
+  document.getElementById("dashCards").innerHTML = cards.map(([label, n, sub]) =>
+    `<div class="dash-card"><div class="label">${esc(label)}</div><div class="n">${esc(n)}</div><div class="sub">${esc(sub)}</div></div>`
+  ).join("");
+  const byCount = (a, b) => b[1].total - a[1].total || String(a[0]).localeCompare(String(b[0]));
+  document.getElementById("dashDays").innerHTML = barChart(groupReport(dataRows, 0), (a, b) => String(a[0]).localeCompare(String(b[0])));
+  document.getElementById("dashRoutes").innerHTML = barChart(groupReport(dataRows, 2), byCount);
+  document.getElementById("dashDrivers").innerHTML = barChart(groupReport(dataRows, 1), byCount);
+  document.getElementById("dashAccounts").innerHTML = barChart(groupReport(dataRows, 3), byCount);
+}
+
+async function renderReport(download) {
+  const headers = ["Date", "Driver", "Route", "Account", "Place", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments", "Last Updated", "Updated By"];
+  const note = document.getElementById("reportNote");
+  const wrap = document.getElementById("reportWrap");
+  const table = document.getElementById("reportTable");
+  note.textContent = "Loading the Google Sheet…";
+  let records;
+  try {
+    records = await loadSheetRecords();
+  } catch (e) {
+    renderDashboard([]);
+    wrap.style.display = "none";
+    table.innerHTML = "";
+    note.textContent = "Couldn't read the Google Sheet from this browser. In Kasota Salt App, deploy a new version of the same web app and set access to Anyone. Submits still go to that sheet.";
+    return;
+  }
+  const { driverFilter, routeFilter, dataRows } = recordsToRows(records);
+  const from = document.getElementById("exportDateFrom").value;
+  const to = document.getElementById("exportDateTo").value;
+  renderDashboard(dataRows);
+
+  if (!dataRows.length) {
+    note.textContent = "The sheet has no rows for those filters. Submit a day, then update the dashboard.";
+    wrap.style.display = "none";
+    table.innerHTML = "";
+    return;
+  }
+
+  note.textContent = `${dataRows.length} stops from the Google Sheet. ${driverFilter === "all" ? "All drivers" : driverFilter}, ${routeFilter === "all" ? "all routes" : routeFilter}.`;
+  wrap.style.display = "";
+  table.innerHTML =
+    "<thead><tr>" + headers.map(h => `<th>${esc(h)}</th>`).join("") + "</tr></thead><tbody>" +
+    dataRows.map(row => "<tr>" + row.map(cell => `<td>${esc(cell)}</td>`).join("") + "</tr>").join("") +
+    "</tbody>";
+
+  if (!download) return;
+  const csvRows = [
+    ["Kasota Salt - Report"],
+    ["Generated", new Date().toLocaleString()],
+    ["Date From", from || "any"],
+    ["Date To", to || "any"],
+    ["Driver Filter", driverFilter],
+    ["Route Filter", routeFilter],
+    [],
+    headers,
+    ...dataRows
+  ];
   const filename = `Kasota_Salt_Report_${from || "all"}_to_${to || "all"}.csv`;
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob([rowsToCsv(csvRows)], { type: "text/csv;charset=utf-8;" });
   try {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1241,9 +1864,8 @@ function runExport() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 100);
-    alert("Report downloaded: " + filename);
   } catch (e) {
-    window.open("data:text/csv;charset=utf-8," + encodeURIComponent(csv), "_blank");
+    window.open("data:text/csv;charset=utf-8," + encodeURIComponent(rowsToCsv(csvRows)), "_blank");
   }
 }
 
