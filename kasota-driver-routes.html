@@ -691,12 +691,11 @@ const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-
 const SHEET_ID = "1OHXFJnWhBVfzG0h_Wx5DT4wGGx1r2QHwR0TDNOeuRYw";
 const SHEET_TAB = "Driver Reports";
 
-async function reportToSheet(stop, extra = {}) {
-  if (!REPORTING_URL) return;
-  const payload = {
+function stopPayload(stop, extra = {}) {
+  return {
     date: shiftState.date,
     driver: shiftState.driver,
-    route: (routes[currentRoute] && routes[currentRoute].name) || currentRoute,
+    route: extra.route || stop._routeName || (routes[currentRoute] && routes[currentRoute].name) || currentRoute,
     start: shiftState.start,
     finish: shiftState.finish,
     account: stop.account || '',
@@ -707,16 +706,23 @@ async function reportToSheet(stop, extra = {}) {
     overAmount: stop.overAmount || '',
     driverNotes: stop.driverNotes || '',
     savedComments: (stop.savedComments || []).join(' | '),
-    updatedBy: '',
-    ...extra
+    updatedBy: ''
   };
+}
+
+async function postRows(rows) {
+  if (!REPORTING_URL || !rows.length) return;
+  await fetch(REPORTING_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ rows })
+  });
+}
+
+async function reportToSheet(stop, extra = {}) {
   try {
-    await fetch(REPORTING_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
-    });
+    await postRows([stopPayload(stop, extra)]);
   } catch (e) {
     console.log('Reporting failed (offline or URL not set)', e);
   }
@@ -1533,22 +1539,21 @@ async function submitDay() {
   btn.disabled = true;
   btn.textContent = "Submitting…";
   const stops = getAllStops();
+  const rows = stops.map(stop => stopPayload(stop, { route: stop._routeName || "" }));
+  specialStops.forEach(stop => {
+    rows.push(stopPayload({
+      account: "Special",
+      place: stop.place || "",
+      notes: "",
+      done: !!stop.done,
+      completedAt: stop.completedAt || "",
+      overAmount: stop.overAmount || "",
+      driverNotes: stop.driverNotes || "",
+      savedComments: stop.savedComments || []
+    }, { route: "Special" }));
+  });
   try {
-    for (const stop of stops) {
-      await reportToSheet(stop, { route: stop._routeName || "" });
-    }
-    for (const stop of specialStops) {
-      await reportToSheet({
-        account: "Special",
-        place: stop.place || "",
-        notes: "",
-        done: !!stop.done,
-        completedAt: stop.completedAt || "",
-        overAmount: stop.overAmount || "",
-        driverNotes: stop.driverNotes || "",
-        savedComments: stop.savedComments || []
-      }, { route: "Special" });
-    }
+    await postRows(rows);
     status.textContent = `Submitted ${stops.length + specialStops.length} stops for ${shiftState.driver} on ${formatDate(shiftState.date)}.`;
     btn.textContent = "Submitted";
   } catch (e) {
