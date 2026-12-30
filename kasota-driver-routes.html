@@ -260,7 +260,9 @@
     padding: 10px 12px;
   }
   select { background: white; min-width: 180px; }
-  header select, header input { min-width: 0; width: 100%; padding: 6px 8px; font-size: 14px; }
+  .fld.missing select,
+  .fld.missing input { box-shadow: 0 0 0 2px #ff8a8a; }
+  #submitStatus.error { color: #ffd2d2; font-weight: 700; }
   .progress {
     background: rgba(255,255,255,0.15);
     border-radius: 20px;
@@ -520,7 +522,8 @@
     <div class="field-row">
       <label class="fld">Route
         <select id="routeSelect">
-          <option value="all" selected>All Routes</option>
+          <option value="">Select route</option>
+          <option value="all">All Routes</option>
           <option value="downtown">Downtown / 3rd Ave</option>
           <option value="ne-mankato">NE Mankato</option>
           <option value="north-mankato">North Mankato</option>
@@ -530,6 +533,7 @@
       </label>
       <label class="fld">Driver
         <select id="driverSelect">
+          <option value="">Select driver</option>
           <option value="Jamison">Jamison</option>
           <option value="Joey B">Joey B</option>
           <option value="Nick E">Nick E</option>
@@ -541,23 +545,19 @@
         </select>
       </label>
       <label class="fld fld-date">Date
-        <span class="inline">
-          <input type="date" id="workDate" value="2026-12-17">
-          <button type="button" id="loadDateBtn" class="mini">Load</button>
-        </span>
+        <input type="date" id="workDate">
       </label>
       <label class="fld fld-times">Start / Stop
         <span class="inline">
-          <input type="time" id="startTime" value="06:00">
-          <input type="time" id="finishTime" value="14:00">
-          <button type="button" id="setTimesBtn" class="mini">Set</button>
+          <input type="time" id="startTime">
+          <input type="time" id="finishTime">
         </span>
       </label>
     </div>
     <div class="status-row">
       <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-text" id="progressText">0 of 0 complete</div>
-      <div id="shiftInfo" class="progress-text">Driver: Jamison • Dec 17, 2026 • 6:00 AM – 2:00 PM</div>
+      <div id="shiftInfo" class="progress-text">Route, driver, date, and times are required.</div>
       <button type="button" id="submitDayBtn" class="mini">Submit</button>
     </div>
     <div id="submitStatus" class="progress-text"></div>
@@ -926,17 +926,17 @@ const routes = {
   }
 };
 
-let currentRoute = "all";
+let currentRoute = "";
 let currentFilter = "all";
 let currentStatus = "all";
 let searchTerm = "";
 let suggestIndex = -1;
 let suggestItems = [];
 let shiftState = {
-  driver: "Jamison",
-  date: "2026-12-17",
-  start: "06:00",
-  finish: "14:00"
+  driver: "",
+  date: "",
+  start: "",
+  finish: ""
 };
 
 function formatTime(t) {
@@ -954,8 +954,13 @@ function formatDate(d) {
 }
 
 function updateShiftInfo() {
-  const info = `Driver: ${shiftState.driver} • ${formatDate(shiftState.date)} • ${formatTime(shiftState.start)} – ${formatTime(shiftState.finish)}`;
-  document.getElementById("shiftInfo").textContent = info;
+  const info = document.getElementById("shiftInfo");
+  if (!currentRoute || !shiftState.driver || !shiftState.date || !shiftState.start || !shiftState.finish) {
+    info.textContent = "Route, driver, date, and times are required.";
+    return;
+  }
+  const routeName = currentRoute === "all" ? "All Routes" : ((routes[currentRoute] && routes[currentRoute].name) || currentRoute);
+  info.textContent = `${routeName} • ${shiftState.driver} • ${formatDate(shiftState.date)} • ${formatTime(shiftState.start)} – ${formatTime(shiftState.finish)}`;
 }
 
 function getStorageKey() {
@@ -995,6 +1000,10 @@ function applySavedStop(stop, savedStop) {
 
 function loadState() {
   try {
+    if (!shiftState.date || !shiftState.driver || !currentRoute) {
+      updateShiftInfo();
+      return;
+    }
     const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
     const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
@@ -1024,6 +1033,7 @@ function loadState() {
 
 function saveState() {
   try {
+    if (!shiftState.date || !shiftState.driver || !currentRoute) return;
     const saved = safeStorage.getItem("kasota-routes");
     const allData = saved ? JSON.parse(saved) : {};
     const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
@@ -1097,14 +1107,9 @@ function updateProgress() {
 }
 
 function getAllStops() {
-  // v2.5 - always combine when All Routes is selected
   const combined = [];
-  let keys;
-  if (currentRoute === "all" || !routes[currentRoute]) {
-    keys = Object.keys(routes);
-  } else {
-    keys = [currentRoute];
-  }
+  if (!currentRoute) return combined;
+  const keys = currentRoute === "all" ? Object.keys(routes) : [currentRoute];
   keys.forEach(routeKey => {
     const route = routes[routeKey];
     if (!route || !route.stops) return;
@@ -1208,6 +1213,12 @@ function getFilteredStops() {
 
 function render() {
   const container = document.getElementById("stops");
+  if (!currentRoute) {
+    container.innerHTML = `<div class="section-title">Choose a route to see stops.</div>`;
+    updateProgress();
+    renderSpecials();
+    return;
+  }
   const filtered = getFilteredStops();
   
   let html = "";
@@ -1404,21 +1415,46 @@ document.getElementById("driverSelect").addEventListener("change", e => {
   render();
 });
 
-document.getElementById("loadDateBtn").addEventListener("click", () => {
-  const newDate = document.getElementById("workDate").value;
-  if (!newDate) return;
-  shiftState.date = newDate;
+document.getElementById("workDate").addEventListener("change", e => {
+  shiftState.date = e.target.value;
   loadState();
   render();
 });
 
-document.getElementById("setTimesBtn").addEventListener("click", () => {
-  const start = document.getElementById("startTime").value;
-  const finish = document.getElementById("finishTime").value;
-  if (start) shiftState.start = start;
-  if (finish) shiftState.finish = finish;
+function syncTimes() {
+  shiftState.start = document.getElementById("startTime").value;
+  shiftState.finish = document.getElementById("finishTime").value;
   updateShiftInfo();
-  saveState();
+}
+
+document.getElementById("startTime").addEventListener("change", syncTimes);
+document.getElementById("finishTime").addEventListener("change", syncTimes);
+
+function markRequiredFields() {
+  const checks = [
+    ["routeSelect", "route"],
+    ["driverSelect", "driver"],
+    ["workDate", "date"],
+    ["startTime", "start time"],
+    ["finishTime", "stop time"]
+  ];
+  const missing = [];
+  checks.forEach(([id, label]) => {
+    const el = document.getElementById(id);
+    const fld = el.closest(".fld");
+    const empty = !el.value;
+    if (fld) fld.classList.toggle("missing", empty);
+    if (empty) missing.push(label);
+  });
+  return missing;
+}
+
+["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => {
+    const el = document.getElementById(id);
+    const fld = el.closest(".fld");
+    if (el.value && fld) fld.classList.remove("missing");
+  });
 });
 
 document.getElementById("specialStops").addEventListener("click", e => {
@@ -1533,9 +1569,22 @@ document.getElementById("modeReport").addEventListener("click", () => setMode("r
 document.getElementById("submitDayBtn").addEventListener("click", submitDay);
 
 async function submitDay() {
-  saveState();
   const btn = document.getElementById("submitDayBtn");
   const status = document.getElementById("submitStatus");
+  currentRoute = document.getElementById("routeSelect").value;
+  shiftState.driver = document.getElementById("driverSelect").value;
+  shiftState.date = document.getElementById("workDate").value;
+  shiftState.start = document.getElementById("startTime").value;
+  shiftState.finish = document.getElementById("finishTime").value;
+  const missing = markRequiredFields();
+  if (missing.length) {
+    status.classList.add("error");
+    status.textContent = "Fill in " + missing.join(", ") + " before submitting.";
+    updateShiftInfo();
+    return;
+  }
+  status.classList.remove("error");
+  saveState();
   btn.disabled = true;
   btn.textContent = "Submitting…";
   const stops = getAllStops();
