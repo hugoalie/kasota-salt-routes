@@ -296,6 +296,19 @@
     padding: 10px 12px;
   }
   select { background: white; min-width: 180px; }
+
+  .time-pair { display: flex; gap: 12px; flex-wrap: wrap; }
+  .time-group { display: flex; flex-direction: column; gap: 2px; }
+  .time-title { font-size: 11px; font-weight: 700; opacity: 0.9; }
+  .time-dropdowns { display: flex; gap: 4px; }
+  .time-sel { 
+    padding: 6px 4px; 
+    font-size: 13px; 
+    min-width: 0; 
+    width: 58px; 
+    background: white; 
+    color: #111; 
+  }
   .fld.missing select,
   .fld.missing input { box-shadow: 0 0 0 2px #ff8a8a; }
   #submitStatus.error { color: #ffd2d2; font-weight: 700; }
@@ -583,208 +596,26 @@
       <label class="fld fld-date">Date
         <input type="date" id="workDate">
       </label>
-      <label class="fld fld-times">Start / Stop
-        <span class="inline">
-          <select id="startTime">
-            <option value="">Start</option>
-            <option value="00:00">12:00 AM</option>
-<option value="00:15">12:15 AM</option>
-<option value="00:30">12:30 AM</option>
-<option value="00:45">12:45 AM</option>
-<option value="01:00">1:00 AM</option>
-<option value="01:15">1:15 AM</option>
-<option value="01:30">1:30 AM</option>
-<option value="01:45">1:45 AM</option>
-<option value="02:00">2:00 AM</option>
-<option value="02:15">2:15 AM</option>
-<option value="02:30">2:30 AM</option>
-<option value="02:45">2:45 AM</option>
-<option value="03:00">3:00 AM</option>
-<option value="03:15">3:15 AM</option>
-<option value="03:30">3:30 AM</option>
-<option value="03:45">3:45 AM</option>
-<option value="04:00">4:00 AM</option>
-<option value="04:15">4:15 AM</option>
-<option value="04:30">4:30 AM</option>
-<option value="04:45">4:45 AM</option>
-<option value="05:00">5:00 AM</option>
-<option value="05:15">5:15 AM</option>
-<option value="05:30">5:30 AM</option>
-<option value="05:45">5:45 AM</option>
-<option value="06:00">6:00 AM</option>
-<option value="06:15">6:15 AM</option>
-<option value="06:30">6:30 AM</option>
-<option value="06:45">6:45 AM</option>
-<option value="07:00">7:00 AM</option>
-<option value="07:15">7:15 AM</option>
-<option value="07:30">7:30 AM</option>
-<option value="07:45">7:45 AM</option>
-<option value="08:00">8:00 AM</option>
-<option value="08:15">8:15 AM</option>
-<option value="08:30">8:30 AM</option>
-<option value="08:45">8:45 AM</option>
-<option value="09:00">9:00 AM</option>
-<option value="09:15">9:15 AM</option>
-<option value="09:30">9:30 AM</option>
-<option value="09:45">9:45 AM</option>
-<option value="10:00">10:00 AM</option>
-<option value="10:15">10:15 AM</option>
-<option value="10:30">10:30 AM</option>
-<option value="10:45">10:45 AM</option>
-<option value="11:00">11:00 AM</option>
-<option value="11:15">11:15 AM</option>
-<option value="11:30">11:30 AM</option>
-<option value="11:45">11:45 AM</option>
-<option value="12:00">12:00 PM</option>
-<option value="12:15">12:15 PM</option>
-<option value="12:30">12:30 PM</option>
-<option value="12:45">12:45 PM</option>
-<option value="13:00">1:00 PM</option>
-<option value="13:15">1:15 PM</option>
-<option value="13:30">1:30 PM</option>
-<option value="13:45">1:45 PM</option>
-<option value="14:00">2:00 PM</option>
-<option value="14:15">2:15 PM</option>
-<option value="14:30">2:30 PM</option>
-<option value="14:45">2:45 PM</option>
-<option value="15:00">3:00 PM</option>
-<option value="15:15">3:15 PM</option>
-<option value="15:30">3:30 PM</option>
-<option value="15:45">3:45 PM</option>
-<option value="16:00">4:00 PM</option>
-<option value="16:15">4:15 PM</option>
-<option value="16:30">4:30 PM</option>
-<option value="16:45">4:45 PM</option>
-<option value="17:00">5:00 PM</option>
-<option value="17:15">5:15 PM</option>
-<option value="17:30">5:30 PM</option>
-<option value="17:45">5:45 PM</option>
-<option value="18:00">6:00 PM</option>
-<option value="18:15">6:15 PM</option>
-<option value="18:30">6:30 PM</option>
-<option value="18:45">6:45 PM</option>
-<option value="19:00">7:00 PM</option>
-<option value="19:15">7:15 PM</option>
-<option value="19:30">7:30 PM</option>
-<option value="19:45">7:45 PM</option>
-<option value="20:00">8:00 PM</option>
-<option value="20:15">8:15 PM</option>
-<option value="20:30">8:30 PM</option>
-<option value="20:45">8:45 PM</option>
-<option value="21:00">9:00 PM</option>
-<option value="21:15">9:15 PM</option>
-<option value="21:30">9:30 PM</option>
-<option value="21:45">9:45 PM</option>
-<option value="22:00">10:00 PM</option>
-<option value="22:15">10:15 PM</option>
-<option value="22:30">10:30 PM</option>
-<option value="22:45">10:45 PM</option>
-<option value="23:00">11:00 PM</option>
-<option value="23:15">11:15 PM</option>
-<option value="23:30">11:30 PM</option>
-<option value="23:45">11:45 PM</option>
-          </select>
-          <select id="finishTime">
-            <option value="">Stop</option>
-            <option value="00:00">12:00 AM</option>
-<option value="00:15">12:15 AM</option>
-<option value="00:30">12:30 AM</option>
-<option value="00:45">12:45 AM</option>
-<option value="01:00">1:00 AM</option>
-<option value="01:15">1:15 AM</option>
-<option value="01:30">1:30 AM</option>
-<option value="01:45">1:45 AM</option>
-<option value="02:00">2:00 AM</option>
-<option value="02:15">2:15 AM</option>
-<option value="02:30">2:30 AM</option>
-<option value="02:45">2:45 AM</option>
-<option value="03:00">3:00 AM</option>
-<option value="03:15">3:15 AM</option>
-<option value="03:30">3:30 AM</option>
-<option value="03:45">3:45 AM</option>
-<option value="04:00">4:00 AM</option>
-<option value="04:15">4:15 AM</option>
-<option value="04:30">4:30 AM</option>
-<option value="04:45">4:45 AM</option>
-<option value="05:00">5:00 AM</option>
-<option value="05:15">5:15 AM</option>
-<option value="05:30">5:30 AM</option>
-<option value="05:45">5:45 AM</option>
-<option value="06:00">6:00 AM</option>
-<option value="06:15">6:15 AM</option>
-<option value="06:30">6:30 AM</option>
-<option value="06:45">6:45 AM</option>
-<option value="07:00">7:00 AM</option>
-<option value="07:15">7:15 AM</option>
-<option value="07:30">7:30 AM</option>
-<option value="07:45">7:45 AM</option>
-<option value="08:00">8:00 AM</option>
-<option value="08:15">8:15 AM</option>
-<option value="08:30">8:30 AM</option>
-<option value="08:45">8:45 AM</option>
-<option value="09:00">9:00 AM</option>
-<option value="09:15">9:15 AM</option>
-<option value="09:30">9:30 AM</option>
-<option value="09:45">9:45 AM</option>
-<option value="10:00">10:00 AM</option>
-<option value="10:15">10:15 AM</option>
-<option value="10:30">10:30 AM</option>
-<option value="10:45">10:45 AM</option>
-<option value="11:00">11:00 AM</option>
-<option value="11:15">11:15 AM</option>
-<option value="11:30">11:30 AM</option>
-<option value="11:45">11:45 AM</option>
-<option value="12:00">12:00 PM</option>
-<option value="12:15">12:15 PM</option>
-<option value="12:30">12:30 PM</option>
-<option value="12:45">12:45 PM</option>
-<option value="13:00">1:00 PM</option>
-<option value="13:15">1:15 PM</option>
-<option value="13:30">1:30 PM</option>
-<option value="13:45">1:45 PM</option>
-<option value="14:00">2:00 PM</option>
-<option value="14:15">2:15 PM</option>
-<option value="14:30">2:30 PM</option>
-<option value="14:45">2:45 PM</option>
-<option value="15:00">3:00 PM</option>
-<option value="15:15">3:15 PM</option>
-<option value="15:30">3:30 PM</option>
-<option value="15:45">3:45 PM</option>
-<option value="16:00">4:00 PM</option>
-<option value="16:15">4:15 PM</option>
-<option value="16:30">4:30 PM</option>
-<option value="16:45">4:45 PM</option>
-<option value="17:00">5:00 PM</option>
-<option value="17:15">5:15 PM</option>
-<option value="17:30">5:30 PM</option>
-<option value="17:45">5:45 PM</option>
-<option value="18:00">6:00 PM</option>
-<option value="18:15">6:15 PM</option>
-<option value="18:30">6:30 PM</option>
-<option value="18:45">6:45 PM</option>
-<option value="19:00">7:00 PM</option>
-<option value="19:15">7:15 PM</option>
-<option value="19:30">7:30 PM</option>
-<option value="19:45">7:45 PM</option>
-<option value="20:00">8:00 PM</option>
-<option value="20:15">8:15 PM</option>
-<option value="20:30">8:30 PM</option>
-<option value="20:45">8:45 PM</option>
-<option value="21:00">9:00 PM</option>
-<option value="21:15">9:15 PM</option>
-<option value="21:30">9:30 PM</option>
-<option value="21:45">9:45 PM</option>
-<option value="22:00">10:00 PM</option>
-<option value="22:15">10:15 PM</option>
-<option value="22:30">10:30 PM</option>
-<option value="22:45">10:45 PM</option>
-<option value="23:00">11:00 PM</option>
-<option value="23:15">11:15 PM</option>
-<option value="23:30">11:30 PM</option>
-<option value="23:45">11:45 PM</option>
-          </select>
-        </span>
-      </label>
+      <div class="fld fld-times">
+        <div class="time-pair">
+          <div class="time-group">
+            <div class="time-title">Start</div>
+            <div class="time-dropdowns">
+              <select id="startHour" class="time-sel"><option value="">Hr</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+              <select id="startMinute" class="time-sel"><option value="">Min</option><option>00</option><option>15</option><option>30</option><option>45</option></select>
+              <select id="startAmPm" class="time-sel"><option value="">AM/PM</option><option>AM</option><option>PM</option></select>
+            </div>
+          </div>
+          <div class="time-group">
+            <div class="time-title">Stop</div>
+            <div class="time-dropdowns">
+              <select id="stopHour" class="time-sel"><option value="">Hr</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+              <select id="stopMinute" class="time-sel"><option value="">Min</option><option>00</option><option>15</option><option>30</option><option>45</option></select>
+              <select id="stopAmPm" class="time-sel"><option value="">AM/PM</option><option>AM</option><option>PM</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="status-row">
       <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
@@ -1278,8 +1109,7 @@ function loadState() {
     if (shift) {
       shiftState.start = shift.start || shiftState.start;
       shiftState.finish = shift.finish || shiftState.finish;
-      document.getElementById("startTime").value = shiftState.start;
-      document.getElementById("finishTime").value = shiftState.finish;
+      setTimeParts(shiftState.start, shiftState.finish);
     }
   } catch (e) {
     resetStopsToBlank();
@@ -1655,22 +1485,65 @@ document.getElementById("workDate").addEventListener("change", () => {
   onWorkDateChange();
 });
 
+function timeFromParts(hourSel, minSel, ampmSel) {
+  const h = hourSel.value;
+  const m = minSel.value;
+  const ap = ampmSel.value;
+  if (!h || !m || !ap) return "";
+  let h24 = parseInt(h, 10);
+  if (ap === "PM" && h24 !== 12) h24 += 12;
+  if (ap === "AM" && h24 === 12) h24 = 0;
+  return String(h24).padStart(2, "0") + ":" + m;
+}
+
+function setPartsFromTime(timeStr, hourId, minId, ampmId) {
+  if (!timeStr || !timeStr.includes(":")) {
+    document.getElementById(hourId).value = "";
+    document.getElementById(minId).value = "";
+    document.getElementById(ampmId).value = "";
+    return;
+  }
+  const [hStr, mStr] = timeStr.split(":");
+  let h = parseInt(hStr, 10);
+  const ampm = h >= 12 ? "PM" : "AM";
+  let h12 = h % 12;
+  if (h12 === 0) h12 = 12;
+  document.getElementById(hourId).value = String(h12);
+  document.getElementById(minId).value = mStr;
+  document.getElementById(ampmId).value = ampm;
+}
+
 function syncTimes() {
-  shiftState.start = document.getElementById("startTime").value;
-  shiftState.finish = document.getElementById("finishTime").value;
+  shiftState.start = timeFromParts(
+    document.getElementById("startHour"),
+    document.getElementById("startMinute"),
+    document.getElementById("startAmPm")
+  );
+  shiftState.finish = timeFromParts(
+    document.getElementById("stopHour"),
+    document.getElementById("stopMinute"),
+    document.getElementById("stopAmPm")
+  );
   updateShiftInfo();
 }
 
-document.getElementById("startTime").addEventListener("change", syncTimes);
-document.getElementById("finishTime").addEventListener("change", syncTimes);
+function setTimeParts(start, finish) {
+  setPartsFromTime(start, "startHour", "startMinute", "startAmPm");
+  setPartsFromTime(finish, "stopHour", "stopMinute", "stopAmPm");
+}
+
+["startHour","startMinute","startAmPm","stopHour","stopMinute","stopAmPm"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", syncTimes);
+});
 
 function markRequiredFields() {
   const checks = [
     ["routeSelect", "route"],
     ["driverSelect", "driver"],
     ["workDate", "date"],
-    ["startTime", "start time"],
-    ["finishTime", "stop time"]
+    ["startHour", "start time"],
+    ["stopHour", "stop time"]
   ];
   const missing = [];
   checks.forEach(([id, label]) => {
@@ -1683,7 +1556,7 @@ function markRequiredFields() {
   return missing;
 }
 
-["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+["routeSelect", "driverSelect", "workDate", "startHour", "stopHour"].forEach(id => {
   document.getElementById(id).addEventListener("change", () => {
     const el = document.getElementById(id);
     const fld = el.closest(".fld");
@@ -1786,8 +1659,7 @@ async function submitDay() {
   currentRoute = document.getElementById("routeSelect").value;
   shiftState.driver = document.getElementById("driverSelect").value;
   shiftState.date = document.getElementById("workDate").value;
-  shiftState.start = document.getElementById("startTime").value;
-  shiftState.finish = document.getElementById("finishTime").value;
+  syncTimes();
   const missing = markRequiredFields();
   if (missing.length) {
     status.classList.add("error");
@@ -2257,11 +2129,11 @@ function applyRowsToStops(rows) {
   const finish = toTimeValue(field(timed, "Finish"));
   if (start) {
     shiftState.start = start;
-    document.getElementById("startTime").value = start;
+    setTimeParts(start, shiftState.finish);
   }
   if (finish) {
     shiftState.finish = finish;
-    document.getElementById("finishTime").value = finish;
+    setTimeParts(shiftState.start, finish);
   }
 }
 
@@ -2347,7 +2219,7 @@ function resetShiftFields() {
   shiftState.start = "";
   shiftState.finish = "";
   blankAllStops();
-  ["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+  ["routeSelect", "driverSelect", "workDate", "startHour", "stopHour"].forEach(id => {
     document.getElementById(id).value = "";
   });
   document.querySelectorAll(".fld.missing").forEach(el => el.classList.remove("missing"));
