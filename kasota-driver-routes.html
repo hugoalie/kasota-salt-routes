@@ -1,1 +1,2574 @@
-FILE_CONTENT_TOO_LARGE_FOR_INLINE
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kasota Salt • HQ</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<style>
+  :root {
+    --black: #111111;
+    --dark: #1a1a1a;
+    --red: #c8102e;
+    --red-dark: #9a0c22;
+    --white: #ffffff;
+    --gray: #f5f5f5;
+    --light-gray: #e8e8e8;
+    --success: #16a34a;
+    --warn: #f59e0b;
+    --border: #d0d0d0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    background: var(--gray);
+    color: var(--dark);
+    padding-bottom: 80px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--black) 0%, #2a2a2a 100%);
+    color: white;
+    padding: 8px 12px 8px;
+  }
+  .top-stack {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    background: var(--red);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1rem;
+    color: white;
+  }
+  .subtitle { font-size: 0.75rem; opacity: 0.75; font-weight: 600; margin-left: 6px; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 1.45fr 1.5fr;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: end;
+  }
+  .fld {
+    font-size: 11px;
+    opacity: 0.9;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .inline { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .inline input { flex: 1; min-width: 0; }
+  header .mini {
+    padding: 6px 10px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  header .mini.ghost {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.45);
+  }
+  .editor {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.45);
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 12px;
+    overflow: auto;
+  }
+  .editor-card {
+    width: min(860px, 100%);
+    background: white;
+    color: #111;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+  .editor-head, .editor-actions { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .editor-card h2 { margin: 0; font-size: 1.15rem; }
+  .editor-card label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; margin: 12px 0; }
+  .edit-stop { display: grid; grid-template-columns: 0.8fr 1.4fr 1.2fr auto; gap: 6px; margin-bottom: 6px; }
+  .edit-stop input { width: 100%; min-width: 0; padding: 8px; font-size: 14px; }
+  .editor .mini { background: var(--red); color: white; border: none; border-radius: 6px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+  .editor .mini.ghost { background: #f3f3f3; color: #111; border: 1px solid #ccc; }
+  .edit-remove { background: #fee; border: 1px solid #fcc; border-radius: 6px; cursor: pointer; }
+  #routeEditorNote { font-size: 13px; color: #444; }
+  @media (max-width: 700px) {
+    .edit-stop { grid-template-columns: 1fr; }
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .status-row .progress { flex: 1; margin-top: 0; }
+  .status-row #shiftInfo,
+  .status-row #progressText { margin: 0; white-space: nowrap; }
+  .status-row #shiftInfo { overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 860px) {
+    .field-row { grid-template-columns: 1fr 1fr; }
+    .fld-date, .fld-times { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .head-row { flex-wrap: wrap; }
+    .mode-bar { flex: 1 1 100%; }
+    .status-row { flex-wrap: wrap; }
+    .status-row #shiftInfo { flex: 1 1 100%; }
+  }
+  .mode-bar { display: flex; gap: 6px; margin-top: 0; flex: 0 1 280px; }
+  .mode-btn {
+    flex: 1;
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.35);
+    font-weight: 700;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .mode-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .report-panel {
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .report-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .report-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .report-actions button {
+    flex: 1;
+    background: var(--red);
+    color: white;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .report-note {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #444;
+  }
+  .report-wrap {
+    margin-top: 14px;
+    overflow: auto;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 720px;
+  }
+  .report-table th,
+  .report-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .report-table th {
+    background: #111;
+    color: white;
+    position: sticky;
+    top: 0;
+  }
+  .dash-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .dash-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .dash-card .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #666;
+  }
+  .dash-card .n {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-top: 4px;
+  }
+  .dash-card .sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .dash-legend { margin-top: 10px; font-size: 12px; color: #555; }
+  .dash-charts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .dash-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .dash-panel h3 { font-size: 14px; margin-bottom: 8px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(88px, 34%) 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin: 7px 0;
+    font-size: 13px;
+  }
+  .bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track {
+    height: 12px;
+    background: #ececec;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-track > span {
+    display: block;
+    height: 100%;
+    background: var(--red);
+  }
+  .bar-stat { font-variant-numeric: tabular-nums; color: #333; min-width: 52px; text-align: right; }
+  @media (min-width: 800px) {
+    .dash-cards { grid-template-columns: repeat(4, 1fr); }
+    .dash-charts { grid-template-columns: 1fr 1fr; }
+  }
+  select, input, button {
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  select { background: white; min-width: 180px; }
+  .fld.missing select,
+  .fld.missing input { box-shadow: 0 0 0 2px #ff8a8a; }
+  #submitStatus.error { color: #ffd2d2; font-weight: 700; }
+  .progress {
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+  .controls {
+    padding: 8px 12px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-wrap { position: relative; margin-bottom: 6px; }
+  .search { width: 100%; margin-bottom: 0; padding: 8px 10px; font-size: 15px; }
+  .suggest {
+    display: none;
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(100% + 4px);
+    z-index: 80;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 260px;
+    overflow: auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+  }
+  .suggest.open { display: block; }
+  .suggest button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid #eee;
+    padding: 8px 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .suggest button:last-child { border-bottom: none; }
+  .suggest button.active, .suggest button:hover { background: #f4f4f4; }
+  .suggest .sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #666;
+  }
+  .filter-row { display: flex; gap: 8px; }
+  .filter-row label {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .filter-row select { width: 100%; min-width: 0; padding: 6px 8px; font-size: 14px; }
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--black);
+    color: white;
+    border-color: var(--black);
+  }
+  .stops {
+    padding: 8px 16px 16px;
+  }
+  .stop {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border-left: 5px solid var(--red);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .stop.done {
+    opacity: 0.65;
+    border-left-color: var(--success);
+    background: #f0fdf4;
+  }
+  .stop.special {
+    border-left-color: var(--warn);
+  }
+  .checkbox {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--black);
+    border-radius: 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    font-size: 20px;
+    color: transparent;
+    transition: all 0.15s;
+  }
+  .stop.done .checkbox {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+  .stop-content { flex: 1; min-width: 0; }
+  .account {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--red-dark);
+    margin-bottom: 2px;
+  }
+  .place {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .notes {
+    font-size: 14px;
+    color: #444;
+    background: #fff5f5;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .amt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red-dark);
+    margin-top: 4px;
+  }
+  .driver-notes, .over-amt {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .completed-time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--red);
+  }
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #555;
+  }
+  .hidden { display: none; }
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .confirm-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+  }
+  .confirm-box p { margin-bottom: 16px; font-size: 16px; }
+  .confirm-box button {
+    margin: 0 6px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .confirm-yes { background: var(--red); color: white; border: none; }
+  .confirm-no { background: #eee; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<div class="top-stack">
+<header>
+  <div class="head-row">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <div>Kasota Salt<span class="subtitle">HQ</span></div>
+    </div>
+    <div class="mode-bar">
+      <button type="button" id="modeSubmit" class="mode-btn active">Submit Data</button>
+      <button type="button" id="modeReport" class="mode-btn">Reporting</button>
+    </div>
+  </div>
+  <div id="workSection">
+    <div class="field-row">
+      <label class="fld">Route
+        <select id="routeSelect">
+          <option value="">Select route</option>
+          <option value="all">All Routes</option>
+          <option value="downtown">Downtown / 3rd Ave</option>
+          <option value="ne-mankato">NE Mankato</option>
+          <option value="north-mankato">North Mankato</option>
+          <option value="madison">Madison Ave</option>
+          <option value="lake-crystal">Lake Crystal / St. Peter</option>
+        </select>
+      </label>
+      <label class="fld">Driver
+        <select id="driverSelect">
+          <option value="">Select driver</option>
+          <option value="Jamison">Jamison</option>
+          <option value="Joey B">Joey B</option>
+          <option value="Nick E">Nick E</option>
+          <option value="Nolan">Nolan</option>
+          <option value="Tim Fuller">Tim Fuller</option>
+          <option value="Tucker N">Tucker N</option>
+          <option value="Tyler A">Tyler A</option>
+          <option value="Wyatt">Wyatt</option>
+        </select>
+      </label>
+      <label class="fld fld-date">Date
+        <input type="date" id="workDate">
+      </label>
+      <label class="fld fld-times">Start / Stop
+        <span class="inline">
+          <select id="startTime">
+            <option value="">Start</option>
+            <option value="00:00">12:00 AM</option>
+<option value="00:15">12:15 AM</option>
+<option value="00:30">12:30 AM</option>
+<option value="00:45">12:45 AM</option>
+<option value="01:00">1:00 AM</option>
+<option value="01:15">1:15 AM</option>
+<option value="01:30">1:30 AM</option>
+<option value="01:45">1:45 AM</option>
+<option value="02:00">2:00 AM</option>
+<option value="02:15">2:15 AM</option>
+<option value="02:30">2:30 AM</option>
+<option value="02:45">2:45 AM</option>
+<option value="03:00">3:00 AM</option>
+<option value="03:15">3:15 AM</option>
+<option value="03:30">3:30 AM</option>
+<option value="03:45">3:45 AM</option>
+<option value="04:00">4:00 AM</option>
+<option value="04:15">4:15 AM</option>
+<option value="04:30">4:30 AM</option>
+<option value="04:45">4:45 AM</option>
+<option value="05:00">5:00 AM</option>
+<option value="05:15">5:15 AM</option>
+<option value="05:30">5:30 AM</option>
+<option value="05:45">5:45 AM</option>
+<option value="06:00">6:00 AM</option>
+<option value="06:15">6:15 AM</option>
+<option value="06:30">6:30 AM</option>
+<option value="06:45">6:45 AM</option>
+<option value="07:00">7:00 AM</option>
+<option value="07:15">7:15 AM</option>
+<option value="07:30">7:30 AM</option>
+<option value="07:45">7:45 AM</option>
+<option value="08:00">8:00 AM</option>
+<option value="08:15">8:15 AM</option>
+<option value="08:30">8:30 AM</option>
+<option value="08:45">8:45 AM</option>
+<option value="09:00">9:00 AM</option>
+<option value="09:15">9:15 AM</option>
+<option value="09:30">9:30 AM</option>
+<option value="09:45">9:45 AM</option>
+<option value="10:00">10:00 AM</option>
+<option value="10:15">10:15 AM</option>
+<option value="10:30">10:30 AM</option>
+<option value="10:45">10:45 AM</option>
+<option value="11:00">11:00 AM</option>
+<option value="11:15">11:15 AM</option>
+<option value="11:30">11:30 AM</option>
+<option value="11:45">11:45 AM</option>
+<option value="12:00">12:00 PM</option>
+<option value="12:15">12:15 PM</option>
+<option value="12:30">12:30 PM</option>
+<option value="12:45">12:45 PM</option>
+<option value="13:00">1:00 PM</option>
+<option value="13:15">1:15 PM</option>
+<option value="13:30">1:30 PM</option>
+<option value="13:45">1:45 PM</option>
+<option value="14:00">2:00 PM</option>
+<option value="14:15">2:15 PM</option>
+<option value="14:30">2:30 PM</option>
+<option value="14:45">2:45 PM</option>
+<option value="15:00">3:00 PM</option>
+<option value="15:15">3:15 PM</option>
+<option value="15:30">3:30 PM</option>
+<option value="15:45">3:45 PM</option>
+<option value="16:00">4:00 PM</option>
+<option value="16:15">4:15 PM</option>
+<option value="16:30">4:30 PM</option>
+<option value="16:45">4:45 PM</option>
+<option value="17:00">5:00 PM</option>
+<option value="17:15">5:15 PM</option>
+<option value="17:30">5:30 PM</option>
+<option value="17:45">5:45 PM</option>
+<option value="18:00">6:00 PM</option>
+<option value="18:15">6:15 PM</option>
+<option value="18:30">6:30 PM</option>
+<option value="18:45">6:45 PM</option>
+<option value="19:00">7:00 PM</option>
+<option value="19:15">7:15 PM</option>
+<option value="19:30">7:30 PM</option>
+<option value="19:45">7:45 PM</option>
+<option value="20:00">8:00 PM</option>
+<option value="20:15">8:15 PM</option>
+<option value="20:30">8:30 PM</option>
+<option value="20:45">8:45 PM</option>
+<option value="21:00">9:00 PM</option>
+<option value="21:15">9:15 PM</option>
+<option value="21:30">9:30 PM</option>
+<option value="21:45">9:45 PM</option>
+<option value="22:00">10:00 PM</option>
+<option value="22:15">10:15 PM</option>
+<option value="22:30">10:30 PM</option>
+<option value="22:45">10:45 PM</option>
+<option value="23:00">11:00 PM</option>
+<option value="23:15">11:15 PM</option>
+<option value="23:30">11:30 PM</option>
+<option value="23:45">11:45 PM</option>
+          </select>
+          <select id="finishTime">
+            <option value="">Stop</option>
+            <option value="00:00">12:00 AM</option>
+<option value="00:15">12:15 AM</option>
+<option value="00:30">12:30 AM</option>
+<option value="00:45">12:45 AM</option>
+<option value="01:00">1:00 AM</option>
+<option value="01:15">1:15 AM</option>
+<option value="01:30">1:30 AM</option>
+<option value="01:45">1:45 AM</option>
+<option value="02:00">2:00 AM</option>
+<option value="02:15">2:15 AM</option>
+<option value="02:30">2:30 AM</option>
+<option value="02:45">2:45 AM</option>
+<option value="03:00">3:00 AM</option>
+<option value="03:15">3:15 AM</option>
+<option value="03:30">3:30 AM</option>
+<option value="03:45">3:45 AM</option>
+<option value="04:00">4:00 AM</option>
+<option value="04:15">4:15 AM</option>
+<option value="04:30">4:30 AM</option>
+<option value="04:45">4:45 AM</option>
+<option value="05:00">5:00 AM</option>
+<option value="05:15">5:15 AM</option>
+<option value="05:30">5:30 AM</option>
+<option value="05:45">5:45 AM</option>
+<option value="06:00">6:00 AM</option>
+<option value="06:15">6:15 AM</option>
+<option value="06:30">6:30 AM</option>
+<option value="06:45">6:45 AM</option>
+<option value="07:00">7:00 AM</option>
+<option value="07:15">7:15 AM</option>
+<option value="07:30">7:30 AM</option>
+<option value="07:45">7:45 AM</option>
+<option value="08:00">8:00 AM</option>
+<option value="08:15">8:15 AM</option>
+<option value="08:30">8:30 AM</option>
+<option value="08:45">8:45 AM</option>
+<option value="09:00">9:00 AM</option>
+<option value="09:15">9:15 AM</option>
+<option value="09:30">9:30 AM</option>
+<option value="09:45">9:45 AM</option>
+<option value="10:00">10:00 AM</option>
+<option value="10:15">10:15 AM</option>
+<option value="10:30">10:30 AM</option>
+<option value="10:45">10:45 AM</option>
+<option value="11:00">11:00 AM</option>
+<option value="11:15">11:15 AM</option>
+<option value="11:30">11:30 AM</option>
+<option value="11:45">11:45 AM</option>
+<option value="12:00">12:00 PM</option>
+<option value="12:15">12:15 PM</option>
+<option value="12:30">12:30 PM</option>
+<option value="12:45">12:45 PM</option>
+<option value="13:00">1:00 PM</option>
+<option value="13:15">1:15 PM</option>
+<option value="13:30">1:30 PM</option>
+<option value="13:45">1:45 PM</option>
+<option value="14:00">2:00 PM</option>
+<option value="14:15">2:15 PM</option>
+<option value="14:30">2:30 PM</option>
+<option value="14:45">2:45 PM</option>
+<option value="15:00">3:00 PM</option>
+<option value="15:15">3:15 PM</option>
+<option value="15:30">3:30 PM</option>
+<option value="15:45">3:45 PM</option>
+<option value="16:00">4:00 PM</option>
+<option value="16:15">4:15 PM</option>
+<option value="16:30">4:30 PM</option>
+<option value="16:45">4:45 PM</option>
+<option value="17:00">5:00 PM</option>
+<option value="17:15">5:15 PM</option>
+<option value="17:30">5:30 PM</option>
+<option value="17:45">5:45 PM</option>
+<option value="18:00">6:00 PM</option>
+<option value="18:15">6:15 PM</option>
+<option value="18:30">6:30 PM</option>
+<option value="18:45">6:45 PM</option>
+<option value="19:00">7:00 PM</option>
+<option value="19:15">7:15 PM</option>
+<option value="19:30">7:30 PM</option>
+<option value="19:45">7:45 PM</option>
+<option value="20:00">8:00 PM</option>
+<option value="20:15">8:15 PM</option>
+<option value="20:30">8:30 PM</option>
+<option value="20:45">8:45 PM</option>
+<option value="21:00">9:00 PM</option>
+<option value="21:15">9:15 PM</option>
+<option value="21:30">9:30 PM</option>
+<option value="21:45">9:45 PM</option>
+<option value="22:00">10:00 PM</option>
+<option value="22:15">10:15 PM</option>
+<option value="22:30">10:30 PM</option>
+<option value="22:45">10:45 PM</option>
+<option value="23:00">11:00 PM</option>
+<option value="23:15">11:15 PM</option>
+<option value="23:30">11:30 PM</option>
+<option value="23:45">11:45 PM</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <div class="status-row">
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 of 0 complete</div>
+      <div id="shiftInfo" class="progress-text">Route, driver, date, and times are required.</div>
+      <button type="button" id="editRoutesBtn" class="mini ghost">Edit route list</button>
+      <button type="button" id="submitDayBtn" class="mini">Submit</button>
+    </div>
+    <div id="submitStatus" class="progress-text"></div>
+  </div>
+</header>
+
+<div id="routeEditor" class="editor">
+  <div class="editor-card">
+    <div class="editor-head">
+      <h2>Edit route list</h2>
+      <button type="button" id="closeRouteEditor" class="mini ghost">Close</button>
+    </div>
+    <label>Route
+      <select id="editRouteSelect"></select>
+    </label>
+    <div id="editStops"></div>
+    <div class="editor-actions">
+      <button type="button" id="addEditStop" class="mini ghost">Add stop</button>
+      <button type="button" id="saveRouteEditor" class="mini">Save route</button>
+    </div>
+    <p id="routeEditorNote"></p>
+  </div>
+</div>
+
+<div class="controls" id="workControls">
+  <div class="search-wrap">
+    <input type="search" class="search" id="search" placeholder="Search stops…" autocomplete="off">
+    <div class="suggest" id="suggestions"></div>
+  </div>
+  <div class="filter-row">
+    <label>Account
+      <select id="accountFilter">
+        <option value="all">All</option>
+        <option value="Tony Marble">Tony Marble</option>
+        <option value="Caretakers">Caretakers</option>
+        <option value="Dan May">Dan May</option>
+        <option value="Nielsen">Nielsen</option>
+        <option value="Drummer">Drummer</option>
+        <option value="Chambers">Chambers</option>
+        <option value="Yenish">Yenish</option>
+        <option value="DMI">DMI</option>
+      </select>
+    </label>
+    <label>Status
+      <select id="statusFilter">
+        <option value="all">All</option>
+        <option value="completed">Completed</option>
+        <option value="incomplete">Not completed</option>
+      </select>
+    </label>
+  </div>
+</div>
+</div>
+
+<div class="stops" id="stops"></div>
+<div id="specialStops"></div>
+
+<div id="reportView" class="report-panel" style="display:none;">
+  <div class="report-grid">
+    <label>
+      Date From
+      <input type="date" id="exportDateFrom">
+    </label>
+    <label>
+      Date To
+      <input type="date" id="exportDateTo">
+    </label>
+    <label>
+      Driver
+      <select id="exportDriver">
+        <option value="all">All Drivers</option>
+        <option value="Jamison">Jamison</option>
+        <option value="Joey B">Joey B</option>
+        <option value="Nick E">Nick E</option>
+        <option value="Nolan">Nolan</option>
+        <option value="Tim Fuller">Tim Fuller</option>
+        <option value="Tucker N">Tucker N</option>
+        <option value="Tyler A">Tyler A</option>
+        <option value="Wyatt">Wyatt</option>
+      </select>
+    </label>
+    <label>
+      Route
+      <select id="exportRoute">
+        <option value="all">All Routes</option>
+        <option value="downtown">Downtown / 3rd Ave</option>
+        <option value="lake-crystal">Lake Crystal / St. Peter</option>
+        <option value="madison">Madison Ave</option>
+        <option value="ne-mankato">NE Mankato</option>
+        <option value="north-mankato">North Mankato</option>
+      </select>
+    </label>
+  </div>
+  <div class="report-actions">
+    <button type="button" id="exportGo">Update Dashboard</button>
+    <button type="button" id="exportDownload" style="background:#111;">Download CSV</button>
+  </div>
+  <div id="reportNote" class="report-note">Reporting reads the Google Sheet, not this browser.</div>
+  <a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1OHXFJnWhBVfzG0h_Wx5DT4wGGx1r2QHwR0TDNOeuRYw/edit" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; color:#c8102e; font-weight:700;">Open the sheet</a>
+  <div id="dashCards" class="dash-cards"></div>
+  <div class="dash-legend">Bar length is how many stops. Red is the share already completed.</div>
+  <div class="dash-charts">
+    <section class="dash-panel"><h3>By day</h3><div id="dashDays"></div></section>
+    <section class="dash-panel"><h3>By route</h3><div id="dashRoutes"></div></section>
+    <section class="dash-panel"><h3>By driver</h3><div id="dashDrivers"></div></section>
+    <section class="dash-panel"><h3>By account</h3><div id="dashAccounts"></div></section>
+  </div>
+  <div class="report-wrap" id="reportWrap" style="display:none;">
+    <table class="report-table" id="reportTable"></table>
+  </div>
+</div>
+<div id="confirmOverlay" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box">
+    <p>Are you sure you want to mark this as uncompleted?</p>
+    <button class="confirm-yes" id="confirmYes">Yes, uncheck</button>
+    <button class="confirm-no" id="confirmNo">Cancel</button>
+  </div>
+</div>
+
+<footer>
+  <span>Kasota Salt • Mankato</span>
+  <span id="footerProgress"></span>
+</footer>
+
+<script>
+// Safe storage that works even when localStorage is blocked (sandboxed preview)
+const safeStorage = {
+  _mem: {},
+  getItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return this._mem[key] || null; }
+  },
+  setItem(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) { this._mem[key] = val; }
+  },
+  removeItem(key) {
+    try { localStorage.removeItem(key); } catch (e) { delete this._mem[key]; }
+  }
+};
+
+// One-time clear of old test data
+try {
+  if (!safeStorage.getItem("kasota-cleared-v3")) {
+    safeStorage.removeItem("kasota-routes");
+    safeStorage.setItem("kasota-cleared-v3", "1");
+  }
+} catch (e) {}
+
+// Paste your Google Apps Script Web App URL here after deploying
+const REPORTING_URL = 'https://script.google.com/macros/s/AKfycbxgD_WkXlv8u0jSx-n2AaWijcx2h-n0dTudGES16K5tBpX5yfl_eXM0aDjEUWOvGVz_zg/exec';
+const SHEET_ID = "1OHXFJnWhBVfzG0h_Wx5DT4wGGx1r2QHwR0TDNOeuRYw";
+const SHEET_TAB = "Driver Reports";
+
+function stopPayload(stop, extra = {}) {
+  return {
+    date: shiftState.date,
+    driver: shiftState.driver,
+    route: extra.route || stop._routeName || (routes[currentRoute] && routes[currentRoute].name) || currentRoute,
+    start: shiftState.start,
+    finish: shiftState.finish,
+    account: stop.account || '',
+    place: stop.place || '',
+    notes: stop.notes || '',
+    completed: !!stop.done,
+        overAmount: stop.overAmount || '',
+    driverNotes: stop.driverNotes || '',
+    savedComments: (stop.savedComments || []).join(' | '),
+    updatedBy: ''
+  };
+}
+
+async function postRows(rows) {
+  if (!REPORTING_URL || !rows.length) return;
+  await fetch(REPORTING_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ rows })
+  });
+}
+
+async function reportToSheet(stop, extra = {}) {
+  try {
+    await postRows([stopPayload(stop, extra)]);
+  } catch (e) {
+    console.log('Reporting failed (offline or URL not set)', e);
+  }
+}
+const routes = {
+  downtown: {
+    name: "Downtown / 3rd Ave",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Riverfront Plaza" },
+      { account: "Tony Marble", place: "Locale Brewing" },
+      { account: "Caretakers", place: "Salvation Army Riverfront" },
+      { account: "Dan May", place: "Sinclair Flats - 210 Dewey Street" },
+      { account: "Dan May", place: "Lewis Lofts" },
+      { account: "Nielsen", place: "Children's Museum 224 Lamm Street" },
+      { account: "Tony Marble", place: "MN DNR - Sibley Park", notes: "**Need access card**" },
+      { account: "Caretakers", place: "YMCA" },
+      { account: "Dan May", place: "Laurels Campus (assisted living) - 700 James Ave" },
+      { account: "Tony Marble", place: "Public Safety Center 710 S Front Street", notes: "Ramp" },
+      { account: "Tony Marble", place: "Smiles - Liberty Ventures" },
+      { account: "Tony Marble", place: "Lot 38 - Warren Street" },
+      { account: "Tony Marble", place: '"Profinium" Ramp City Center - 100 Warren St', notes: "Ramp" },
+      { account: "Tony Marble", place: "Pub 500" },
+      { account: "Tony Marble", place: "Cherry Street Ramp", notes: "Ramp" },
+      { account: "Tony Marble", place: "Lot 4 Blue Bricks" },
+      { account: "Tony Marble", place: "Mankato Place Lower Lot #5" },
+      { account: "Tony Marble", place: "Mankato Place Ramp", notes: "Ramp" },
+      { account: "Tony Marble", place: "Entertainment Alley" },
+      { account: "Tony Marble", place: "Civic Center Plaza Lot", notes: "**Small lot in alley next to US Bank Ramp" },
+      { account: "Tony Marble", place: "2nd Street Ramp - US Bank", notes: "Ramp" },
+      { account: "Nielsen", place: "Vine 421 E Hickory Street", notes: "*2-Lots include Small lot on East side of building. Salt Heavy", amt: "SALT HEAVY" },
+      { account: "Tony Marble", place: "City Lot #7", notes: "*No Longer a ramp*" },
+      { account: "Tony Marble", place: "Eide Bailey Ramp - 117 2nd Street", notes: "Ramp" },
+      { account: "Caretakers", place: "Union Market 615 S Front Street", notes: "*Salt behind building*" },
+      { account: "Caretakers", place: 'Number "4" Building 124 E Walnut' },
+      { account: "Tony Marble", place: "City Lot #8 - Loose Moose 119 S Front Street" },
+      { account: "Dan May", place: "Walnut Towers - 105 Walnut Street" },
+      { account: "Tony Marble", place: "Civic Center (IGC, Loading Docks, Ballroom)" },
+      { account: "Tony Marble", place: "Civic Center Alley" },
+      { account: "Tony Marble", place: "Civic Center Ramp", notes: "Ramp" },
+      { account: "Caretakers", place: "Depot" },
+      { account: "Tony Marble", place: "Civic Center Suite Lot" },
+      { account: "Dan May", place: "Grace Lutheran Church - 110 N 4th Street" },
+      { account: "Dan May", place: "Gus Johnson Plaza 413 N 4th Street" },
+      { account: "Caretakers", place: "Union Square 201 N Broad Street" },
+      { account: "Tony Marble", place: "Bridge Plaza 201 N Riverfront" },
+      { account: "Tony Marble", place: "Travel Center Public Parking Lot #14", notes: "**Parking area between buildings" },
+      { account: "Tony Marble", place: "Public Parking Lot #17", notes: "*Parking lot surrounding River City Quilts" },
+      { account: "Caretakers", place: "Mogwai Collaborative 424 N Riverfront" },
+      { account: "Tony Marble", place: "Ramey Seed 1329 N Riverfront", notes: "*All around building, Access thru gate in back* Gate is dummy locked" },
+      { account: "Tony Marble", place: "Old Town Plaza - City Lot #15" },
+      { account: "Caretakers", place: "Hugo Building - 530 N Riverfront" },
+      { account: "Tony Marble", place: "City Lot #16", notes: "**Behind MN Iron & Metal" },
+      { account: "Tony Marble", place: "Hubbard Office Building", notes: "**North & West side of Building**" },
+      { account: "Caretakers", place: "Rooms & Rest Distribution 1831 N Riverfront Drive" },
+      { account: "Caretakers", place: "C&S Supply", notes: "*Include supply lot across Street (2nd St)" }
+    ]
+  },
+  "ne-mankato": {
+    name: "NE Mankato",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Evergreen Trail", notes: "*Only When Requested by Caretakers**" },
+      { account: "Caretakers", place: "Aveyda Preserve - Roads (2 YDS)", notes: "*3\" of Snow or More*" },
+      { account: "Caretakers", place: "TA Trucking" },
+      { account: "Caretakers", place: "Holiday Inn Express 2051 Adams Street" },
+      { account: "Chambers", place: "Hy-Vee Hilltop 2010 Adams" },
+      { account: "Caretakers", place: "Bomgaars", notes: "**Salt up to first set of islands **Salt Service Road up to Round-a-bout **Salt Service Road By 5 Guys" },
+      { account: "Caretakers", place: "Fed Ex Ground", notes: "*Gate Code: 653738115029# *Must Salt behind gate*" },
+      { account: "Caretakers", place: "Bolten & Menk 1960 Premier Drive" },
+      { account: "Caretakers", place: "Compeer Financial 1921 Premier Drive" },
+      { account: "Caretakers", place: "Fontaine Twin Villas - Road on Fontaine Trail" },
+      { account: "Drummer", place: "Menards 1771 Premier Drive" },
+      { account: "Yenish", place: "Motel 6", notes: "* Don't Do Semi Parking or Under Carport* 1731 Premier" },
+      { account: "Tony Marble", place: "Fire Station #2 1721 Augusta Drive" },
+      { account: "Caretakers", place: "Gary's shop & Driveway - 101 Country Club Drive" },
+      { account: "Caretakers", place: "River Hill Pet Care Hospital 340 St. Andrews Drive" },
+      { account: "Caretakers", place: "Community Bank - St. Andrews" },
+      { account: "Drummer", place: "Sam & Abe's Daycare - 160 St. Andrew Court" },
+      { account: "Caretakers", place: "Birkholz Law 121 St. Andrews Court" },
+      { account: "Drummer", place: "Bolder Tap 291 St. Andrews Drive" },
+      { account: "Drummer", place: "DeGroods", notes: "(salt lightly)" },
+      { account: "Caretakers", place: "Nesbit Insurance 115 St. Andrews Drive" },
+      { account: "Drummer", place: "Drummer Strip Mall (cbd/chiro) 287 St. Andrews Drive Suite 200" },
+      { account: "Drummer", place: "Garden Center 281 St. Andrews Drive" },
+      { account: "Drummer", place: "Westwood Center 151 St. Andrews Drive Suite 710" },
+      { account: "Drummer", place: "Roosevelt Commons 125 Roosevelt Circle" },
+      { account: "DMI", place: "ADM" },
+      { account: "Caretakers", place: "Hubbard Feeds" },
+      { account: "Caretakers", place: "V-Tek 751 Summit Ave" },
+      { account: "Nielsen", place: "Pomp's Tire" },
+      { account: "Caretakers", place: "Jack Links" }
+    ]
+  },
+  "north-mankato": {
+    name: "North Mankato",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Culver's N. Mankato", notes: "*ONLY WHEN IS SNOWS 1\" OR MORE**" },
+      { account: "Caretakers", place: "Tip Top Tobacco 1710 Commerce Drive" },
+      { account: "Caretakers", place: "Comfort Inn & Suites 2000 Commerce Drive" },
+      { account: "Caretakers", place: "Commerce Drive Dental 2040 Commerce Drive" },
+      { account: "Caretakers", place: "Creative Company #2 1980 Lookout Drive" },
+      { account: "Caretakers", place: "Creative Company #1 2140 W Howard Drive" },
+      { account: "Caretakers", place: "Rolling Green Association-Rolling Green Trail" },
+      { account: "Dan May", place: "Realtor Association - 2115 Rolling Green Lane" },
+      { account: "Caretakers", place: "Benson Park Cottages Benson Trail North Mankato" },
+      { account: "Caretakers", place: "Benson Courtyard" },
+      { account: "Caretakers", place: "Benson Commons" },
+      { account: "Caretakers", place: "KEYC TV", notes: "**WHEN REQUESTED**" },
+      { account: "Caretakers", place: "Hunan Garden Building - 406 Belgrade Ave" },
+      { account: "Caretakers", place: "Speedway - Webster Ave" },
+      { account: "Caretakers", place: "FedEx Express 1121 Cross Street" },
+      { account: "Caretakers", place: "Charter - 101 Pauley Way" }
+    ]
+  },
+  madison: {
+    name: "Madison Ave",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Dan May", place: "Gilberto's Mexican Restaurant - 625 Madison Ave" },
+      { account: "Dan May", place: "Oaklawn - 201 Oak Lawn", notes: "**Don't miss area behind building" },
+      { account: "Caretakers", place: "MN Council for Vets 724 Madison Ave" },
+      { account: "Caretakers", place: "KCPM - 921/931 Madison Ave" },
+      { account: "Caretakers", place: "Eunoia Family Services 521 Pfau Street" },
+      { account: "Caretakers", place: "Fitness for 10 (Buster's) 1351 Madison Ave" },
+      { account: "Caretakers", place: "Open Door Clinic 309 Holly Lane" },
+      { account: "Caretakers", place: "Red Lobster 1890 Madison Ave" },
+      { account: "Caretakers", place: "Chipotle/Verizon 1851 Madison Ave" },
+      { account: "Caretakers", place: "Culver's - 1856 Madison Ave", notes: "**ONLY WHEN IS SNOWS 1\" OR MORE**" },
+      { account: "Caretakers", place: "Riverplace Center (Planet Fitness/UPS Store) 1859 Adams Street" },
+      { account: "Yenish", place: "Pet Expo", notes: "**DO NOT salt under Car Port or Front Door**" },
+      { account: "Caretakers", place: "Olive Garden" },
+      { account: "Caretakers", place: "Rooms & Rest Mall", notes: "*Whole Building Area*" },
+      { account: "Caretakers", place: "Salvation Army - 201 Star St." },
+      { account: "Caretakers", place: "Vet Clinic 1160 Tullamore St" },
+      { account: "Caretakers", place: "Erbert's & Gerberts Building 1780 Madison Ave" },
+      { account: "Caretakers", place: "Slim Chickens 1700 Madison Ave" },
+      { account: "Caretakers", place: "Slumberland", notes: "*Salt entire parking lot including Dunkin & lot behind Slumberland" },
+      { account: "Caretakers", place: "Madison Star Crossing (Batteries Plus/H&R Block Building) 111 Star Street" },
+      { account: "Caretakers", place: "MVAC Vet Housing 700 Raintree Road" },
+      { account: "Dan May", place: "New Perspective - 100 Dublin Road" },
+      { account: "Dan May", place: "Mazatlan - 1525 Tullamore" },
+      { account: "Caretakers", place: "Olde Brick House 1521 Tullamore" },
+      { account: "Caretakers", place: "Affinity Plus Building 1600 Madison Ave" },
+      { account: "Drummers", place: "Pond on Madison", notes: "**Keep Salt Away from** Canopy & Landscape on North Side of Building, New Concrete Sidewalk on North & South Side, Landscaped Islands on South Side" },
+      { account: "Dan May", place: "Midwest Plaza - 505 Long Street" },
+      { account: "Dan May", place: "Regal Office Building - 600 Reed Street" },
+      { account: "Caretakers", place: "Christ the King Lutheran Church - 222 Pfau Street" },
+      { account: "Caretakers", place: "Elevate Church 191 N Victory Drive" },
+      { account: "Caretakers", place: "Resurrection Church 1735 E Main", notes: "*Watch for Canopy* Include Back Parking Lot*" },
+      { account: "Caretakers", place: "YMCA Skate Park - 161 Jaycee Court" },
+      { account: "Tony Marble", place: "Fire Station #3 1230 Pohl Road" },
+      { account: "Drummers", place: "Stadium Heights Heron Drive" },
+      { account: "Caretakers", place: "The Quads - 100-214 Bunting Lane" },
+      { account: "Caretakers", place: "Warren St Townhomes - 1310-1328 Warren St" },
+      { account: "Caretakers", place: "Campus River 1510, 1516, 1522, 1530 Warren Street" },
+      { account: "Caretakers", place: "Balcerzak Edge Townhomes - 144-166 Balcerzak" },
+      { account: "Caretakers", place: "1160 S Victory Drive" },
+      { account: "Drummers", place: "Skylark Trail" },
+      { account: "Caretakers", place: "Happy Dan's Strip Mall" },
+      { account: "Caretakers", place: "Village Place Apartments 100-104 Thomas Drive" },
+      { account: "Caretakers", place: "College Station 1341 Pohl Road", notes: "**ONLY WHEN REQUESTED**" }
+    ]
+  },
+  "lake-crystal": {
+    name: "Lake Crystal / St. Peter",
+    loads: { "2YD": "", "6YD": "" },
+    stops: [
+      { account: "Caretakers", place: "Lake Crystal Grade School", notes: "** Salt Sidewalk on East Side of School along street. **Weekdays** Lake Crystal Schools should be salted first**" },
+      { account: "Caretakers", place: "Lake Crystal High School" },
+      { account: "Caretakers", place: "TBEI" },
+      { account: "Caretakers", place: "Transwood - 55318 Minnesota 68" },
+      { account: "Dan May", place: "Hillcrest - 714 South Bend", notes: "*both buildings/Monarch" },
+      { account: "Nielsen", place: "Nicollet Meadows", notes: "**Ring Road Only**" },
+      { account: "Haggenmiller", place: "Creation Technologies - 2004 N Sunrise Dr" },
+      { account: "Nielsen", place: "Solace Apartments - 2005 N Sunrise Dr" },
+      { account: "Caretakers", place: "Traverse Green Apartments 2021/2043 Clark Street" },
+      { account: "Nielsen", place: "Ell Mar Apts - 1403-1415 N Washington" },
+      { account: "Caretakers", place: "Speedway St. Peter" },
+      { account: "Caretakers", place: "Ecumen Sand Prairie 700 Knight Street" },
+      { account: "Caretakers", place: "Ecumen Prairie Hill 1305 Marshall Street" },
+      { account: "ENZ", place: "Hy-Vee - St. Peter" },
+      { account: "Fresh Look", place: "Best Western", notes: "*Only when called*" },
+      { account: "Caretakers", place: "Cambria Samples" },
+      { account: "Caretakers", place: "Cambria University" },
+      { account: "ENZ", place: "Pioneer Bank - 3rd Street" },
+      { account: "Nielsen", place: "Church of Holy Communion 118 N MN Ave", notes: "*Only when needed*" },
+      { account: "Fresh Look", place: "Family Fresh", notes: "*Only When Called*" },
+      { account: "Fresh Look", place: "St. Peter Food Co-op", notes: "*Only When Called*" },
+      { account: "Geldner", place: "MGM Liquor - 100 N MN Ave" },
+      { account: "Nielsen", place: "Central Square Apartments" },
+      { account: "Nielsen", place: "Park Row Crossing - Broadway & Washington" },
+      { account: "ENZ", place: "St. Peter Eye Care", notes: "*Upper & Lower Lots*" },
+      { account: "ENZ", place: "St. Peter Family Dental" },
+      { account: "ENZ", place: "St. Peter Catholic Church - School" },
+      { account: "Drummer", place: "Chankaska Creek Winery", notes: "*Front & Back Lot" },
+      { account: "Nielsen", place: "Ridgely Apartments - Kasota" },
+      { account: "Caretakers", place: "Kasota Cambria 400 West Cherry Street Kasota" }
+    ]
+  }
+};
+
+let currentRoute = "";
+let currentFilter = "all";
+let currentStatus = "all";
+let searchTerm = "";
+let suggestIndex = -1;
+let suggestItems = [];
+let shiftState = {
+  driver: "",
+  date: "",
+  start: "",
+  finish: ""
+};
+
+function formatTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${m.toString().padStart(2,"0")} ${ampm}`;
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const date = new Date(d + "T00:00:00");
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function updateShiftInfo() {
+  const info = document.getElementById("shiftInfo");
+  if (!currentRoute || !shiftState.driver || !shiftState.date || !shiftState.start || !shiftState.finish) {
+    info.textContent = "Route, driver, date, and times are required.";
+    return;
+  }
+  const routeName = currentRoute === "all" ? "All Routes" : ((routes[currentRoute] && routes[currentRoute].name) || currentRoute);
+  info.textContent = `${routeName} • ${shiftState.driver} • ${formatDate(shiftState.date)} • ${formatTime(shiftState.start)} – ${formatTime(shiftState.finish)}`;
+}
+
+function getStorageKey() {
+  const date = shiftState.date || "default";
+  const driver = shiftState.driver || "unknown";
+  const route = currentRoute || "downtown";
+  return `${date}|${driver}|${route}`;
+}
+
+function resetStopsToBlank() {
+  if (currentRoute === "all") return;
+  if (!routes[currentRoute]) return;
+  routes[currentRoute].stops.forEach(s => {
+    s.done = false;
+    s.completedAt = null;
+    s.overAmount = "";
+    s.driverNotes = "";
+    s.savedComments = [];
+  });
+}
+
+function applySavedStop(stop, savedStop) {
+  if (savedStop) {
+    stop.done = !!savedStop.done;
+    stop.completedAt = savedStop.completedAt || null;
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
+  } else {
+    stop.done = false;
+    stop.completedAt = null;
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
+  }
+}
+
+function loadState() {
+  try {
+    if (!shiftState.date || !shiftState.driver || !currentRoute) {
+      updateShiftInfo();
+      return;
+    }
+    const saved = safeStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
+    let specials = [];
+    let shift = null;
+    keys.forEach(routeKey => {
+      const key = `${shiftState.date || "default"}|${shiftState.driver || "unknown"}|${routeKey}`;
+      const dayData = allData[key] || null;
+      routes[routeKey].stops.forEach((s, i) => {
+        applySavedStop(s, dayData && dayData.stops ? dayData.stops[i] : null);
+      });
+      if (dayData && dayData.specials && dayData.specials.length) specials = dayData.specials;
+      if (dayData && dayData.shift) shift = dayData.shift;
+    });
+    specialStops = (currentRoute === "all" || keys.length ? specials : []).map(s => ({
+      ...s,
+      overAmount: "",
+      driverNotes: "",
+      savedComments: []
+    }));
+    if (shift) {
+      shiftState.start = shift.start || shiftState.start;
+      shiftState.finish = shift.finish || shiftState.finish;
+      document.getElementById("startTime").value = shiftState.start;
+      document.getElementById("finishTime").value = shiftState.finish;
+    }
+  } catch (e) {
+    resetStopsToBlank();
+  }
+  updateShiftInfo();
+}
+
+function saveState() {
+  try {
+    if (!shiftState.date || !shiftState.driver || !currentRoute) return;
+    const saved = safeStorage.getItem("kasota-routes");
+    const allData = saved ? JSON.parse(saved) : {};
+    const keys = (currentRoute === "all" ? Object.keys(routes) : [currentRoute]).filter(k => routes[k]);
+    keys.forEach((routeKey, index) => {
+      const key = `${shiftState.date || "default"}|${shiftState.driver || "unknown"}|${routeKey}`;
+      const prev = allData[key] || {};
+      allData[key] = {
+        stops: routes[routeKey].stops.map(s => ({
+          done: !!s.done,
+          completedAt: s.completedAt || null,
+          overAmount: s.overAmount || "",
+          driverNotes: s.driverNotes || "",
+          savedComments: s.savedComments || []
+        })),
+        specials: (currentRoute === "all" ? index === 0 : true)
+          ? specialStops.map(s => ({ ...s, savedComments: s.savedComments || [] }))
+          : (prev.specials || []),
+        shift: {
+          start: shiftState.start,
+          finish: shiftState.finish
+        }
+      };
+    });
+    safeStorage.setItem("kasota-routes", JSON.stringify(allData));
+  } catch (e) {
+    // localStorage unavailable
+  }
+}
+
+let specialStops = [];
+
+function renderSpecials() {
+  const container = document.getElementById("specialStops");
+  if (!container) return;
+  if (!dayIsOpen()) {
+    container.innerHTML = "";
+    return;
+  }
+  let html = `<div class="section-title">Special Stops / Extra Jobs</div>`;
+  specialStops.forEach((stop, i) => {
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop special ${stop.done ? 'done' : ''}" data-special="${i}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">Special</div>
+          <input class="special-place" type="text" placeholder="Job / location" value="${stop.place || ''}" data-special="${i}">
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          <input class="over-amt" type="text" placeholder="Amount over standard" value="${esc(stop.overAmount || '')}" data-special="${i}">
+          <input class="driver-notes" type="text" placeholder="Notes" value="${esc(stop.driverNotes || '')}" data-special="${i}">
+          <button class="remove-special" data-special="${i}" style="margin-top:6px; padding:6px 10px; font-size:13px; background:#fee; border:1px solid #fcc; border-radius:6px; cursor:pointer;">Remove</button>
+        </div>
+      </div>
+    `;
+  });
+  html += `<button id="addSpecial" style="width:100%; padding:12px; margin-top:8px; background:var(--red); color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer;">+ Add Special Stop</button>`;
+  container.innerHTML = html;
+}
+
+function updateProgress() {
+  const visible = getFilteredStops();
+  const done = visible.filter(s => s.done).length;
+  const total = visible.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${done} of ${total} complete`;
+  document.getElementById("footerProgress").textContent = `${done}/${total}`;
+}
+
+function getAllStops() {
+  const combined = [];
+  if (!currentRoute) return combined;
+  const keys = currentRoute === "all" ? Object.keys(routes) : [currentRoute];
+  keys.forEach(routeKey => {
+    const route = routes[routeKey];
+    if (!route || !route.stops) return;
+    route.stops.forEach((stop, idx) => {
+      combined.push({
+        account: stop.account || "",
+        place: stop.place || "",
+        notes: stop.notes || "",
+        amt: stop.amt || "",
+        done: !!stop.done,
+        completedAt: stop.completedAt || null,
+        overAmount: stop.overAmount || "",
+        driverNotes: stop.driverNotes || "",
+        savedComments: stop.savedComments || [],
+        _routeKey: routeKey,
+        _idx: idx,
+        _routeName: route.name || routeKey
+      });
+    });
+  });
+  return combined;
+}
+
+function suggestionPool() {
+  let list = getAllStops();
+  if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
+  if (currentStatus === "completed") list = list.filter(s => s.done);
+  else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
+  specialStops.forEach(s => {
+    if (s.place) list.push({ account: "Special", place: s.place, notes: s.driverNotes || "", _routeName: "Special" });
+  });
+  return list;
+}
+
+function updateSuggestions() {
+  const box = document.getElementById("suggestions");
+  const q = searchTerm.trim().toLowerCase();
+  suggestIndex = -1;
+  suggestItems = [];
+  if (!q) {
+    box.classList.remove("open");
+    box.innerHTML = "";
+    return;
+  }
+  const seen = new Set();
+  suggestionPool().forEach(s => {
+    const place = s.place || "";
+    const account = s.account || "";
+    const route = s._routeName || "";
+    const hay = (place + " " + account + " " + route + " " + (s.notes || "")).toLowerCase();
+    if (!hay.includes(q)) return;
+    const key = (account + "|" + place).toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const rank = place.toLowerCase().startsWith(q) ? 0 : place.toLowerCase().includes(q) ? 1 : 2;
+    suggestItems.push({ place, account, route, rank });
+  });
+  suggestItems.sort((a, b) => a.rank - b.rank || a.place.localeCompare(b.place));
+  suggestItems = suggestItems.slice(0, 8);
+  if (!suggestItems.length) {
+    box.classList.remove("open");
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = suggestItems.map((m, i) =>
+    `<button type="button" data-i="${i}"><span class="sub">${esc(m.account)}${m.route ? " · " + esc(m.route) : ""}</span>${esc(m.place)}</button>`
+  ).join("");
+  box.classList.add("open");
+}
+
+function paintSuggestActive() {
+  document.querySelectorAll("#suggestions button").forEach((btn, i) => {
+    btn.classList.toggle("active", i === suggestIndex);
+  });
+}
+
+function pickSuggestion(item) {
+  searchTerm = item.place;
+  document.getElementById("search").value = item.place;
+  document.getElementById("suggestions").classList.remove("open");
+  suggestIndex = -1;
+  render();
+}
+
+function getFilteredStops() {
+  let list = getAllStops();
+  if (currentFilter !== "all") list = list.filter(s => s.account === currentFilter);
+  if (currentStatus === "completed") list = list.filter(s => s.done);
+  else if (currentStatus === "incomplete") list = list.filter(s => !s.done);
+  if (searchTerm) {
+    const q = searchTerm.toLowerCase();
+    list = list.filter(s =>
+      (s.place || "").toLowerCase().includes(q) ||
+      (s.notes && s.notes.toLowerCase().includes(q)) ||
+      (s.account || "").toLowerCase().includes(q) ||
+      (s._routeName && s._routeName.toLowerCase().includes(q))
+    );
+  }
+  return list;
+}
+
+function render() {
+  const container = document.getElementById("stops");
+  if (!dayIsOpen()) {
+    container.innerHTML = `<div class="section-title">Select a date to start. The route stays empty until then.</div>`;
+    updateProgress();
+    renderSpecials();
+    return;
+  }
+  if (!currentRoute) {
+    container.innerHTML = `<div class="section-title">Choose a route to see stops.</div>`;
+    updateProgress();
+    renderSpecials();
+    return;
+  }
+  const filtered = getFilteredStops();
+  
+  let html = "";
+  let lastRoute = null;
+  filtered.forEach((stop) => {
+    const routeKey = stop._routeKey || currentRoute;
+    const realIdx = stop._idx != null ? stop._idx : 0;
+    if (currentRoute === "all" && stop._routeName !== lastRoute) {
+      lastRoute = stop._routeName;
+      html += `<div class="section-title">${stop._routeName}</div>`;
+    }
+    const routeLabel = ` <span style="font-weight:500; opacity:0.7;">• ${stop._routeName || routes[routeKey]?.name || ""}</span>`;
+    const timeStr = stop.completedAt ? new Date(stop.completedAt).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    html += `
+      <div class="stop ${stop.done ? 'done' : ''} ${stop.special ? 'special' : ''}" data-idx="${realIdx}" data-route="${routeKey}">
+        <div class="checkbox">${stop.done ? '✓' : ''}</div>
+        <div class="stop-content">
+          <div class="account">${stop.account || ""}${stop.notes && stop.notes.includes('Ramp') ? ' • RAMP' : ''}${routeLabel}</div>
+          <div class="place">${stop.place || ""}</div>
+          ${stop.notes ? `<div class="notes">Notes: ${stop.notes}</div>` : ''}
+          ${stop.amt ? `<div class="amt">${stop.amt}</div>` : ''}
+          ${timeStr ? `<div class="completed-time">Completed: ${timeStr}</div>` : ''}
+          <input class="over-amt" type="text" placeholder="Amount over standard" value="${esc(stop.overAmount || '')}" data-idx="${realIdx}" data-route="${routeKey}">
+          <input class="driver-notes" type="text" placeholder="Driver notes" value="${esc(stop.driverNotes || '')}" data-idx="${realIdx}" data-route="${routeKey}">
+        </div>
+      </div>
+    `;
+  });
+
+  if (!html) {
+    html = `<div style="padding:20px; text-align:center; color:#666;">No stops to show.</div>`;
+  }
+
+  container.innerHTML = html;
+  renderSpecials();
+  updateProgress();
+}
+
+let pendingYes = null;
+let pendingNo = null;
+
+function showConfirm(onYes, message, yesLabel, noLabel, onNo) {
+  pendingYes = onYes;
+  pendingNo = onNo || null;
+  const box = document.querySelector("#confirmOverlay p");
+  box.textContent = message || "Are you sure you want to mark this as uncompleted?";
+  document.getElementById("confirmYes").textContent = yesLabel || "Yes, uncheck";
+  document.getElementById("confirmNo").textContent = noLabel || "Cancel";
+  document.getElementById("confirmOverlay").style.display = "flex";
+}
+
+function hideConfirm(cancelled) {
+  const no = pendingNo;
+  pendingYes = null;
+  pendingNo = null;
+  document.getElementById("confirmOverlay").style.display = "none";
+  document.querySelector("#confirmOverlay p").textContent = "Are you sure you want to mark this as uncompleted?";
+  document.getElementById("confirmYes").textContent = "Yes, uncheck";
+  document.getElementById("confirmNo").textContent = "Cancel";
+  if (cancelled && no) no();
+}
+
+document.getElementById("confirmYes").addEventListener("click", () => {
+  const yes = pendingYes;
+  hideConfirm(false);
+  if (yes) yes();
+});
+
+document.getElementById("confirmNo").addEventListener("click", () => hideConfirm(true));
+
+document.getElementById("stops").addEventListener("input", e => {
+  const input = e.target.closest(".over-amt, .driver-notes");
+  if (!input) return;
+  const el = input.closest(".stop");
+  if (!el) return;
+  const stop = routes[el.dataset.route] && routes[el.dataset.route].stops[parseInt(el.dataset.idx, 10)];
+  if (!stop) return;
+  if (input.classList.contains("over-amt")) stop.overAmount = input.value;
+  else stop.driverNotes = input.value;
+});
+
+document.getElementById("stops").addEventListener("click", e => {
+  const checkbox = e.target.closest(".checkbox");
+  if (!checkbox) return;
+  const stopEl = checkbox.closest(".stop");
+  if (!stopEl) return;
+  const idx = parseInt(stopEl.dataset.idx);
+  const routeKey = stopEl.dataset.route || currentRoute;
+  const stop = routes[routeKey] && routes[routeKey].stops[idx];
+  if (!stop) return;
+
+  const doUncheck = () => {
+    stop.done = false;
+    stop.completedAt = null;
+    saveState();
+    render();
+  };
+
+  if (stop.done) {
+    showConfirm(doUncheck);
+  } else {
+    stop.done = true;
+    stop.completedAt = new Date().toISOString();
+    saveState();
+    reportToSheet(stop);
+    render();
+  }
+});
+
+document.getElementById("stops").addEventListener("input", e => {
+  // Amount and notes are saved only when the ✓ button is tapped
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  updateSuggestions();
+  render();
+});
+
+document.getElementById("search").addEventListener("keydown", e => {
+  const open = document.getElementById("suggestions").classList.contains("open");
+  if (!open) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    suggestIndex = Math.min(suggestItems.length - 1, suggestIndex + 1);
+    paintSuggestActive();
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    suggestIndex = Math.max(0, suggestIndex - 1);
+    paintSuggestActive();
+  } else if (e.key === "Enter" && suggestIndex >= 0) {
+    e.preventDefault();
+    pickSuggestion(suggestItems[suggestIndex]);
+  } else if (e.key === "Escape") {
+    document.getElementById("suggestions").classList.remove("open");
+  }
+});
+
+document.getElementById("suggestions").addEventListener("mousedown", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  e.preventDefault();
+  pickSuggestion(suggestItems[Number(btn.dataset.i)]);
+});
+
+document.getElementById("search").addEventListener("blur", () => {
+  setTimeout(() => document.getElementById("suggestions").classList.remove("open"), 150);
+});
+
+document.getElementById("accountFilter").addEventListener("change", e => {
+  currentFilter = e.target.value;
+  updateSuggestions();
+  render();
+});
+
+document.getElementById("statusFilter").addEventListener("change", e => {
+  currentStatus = e.target.value;
+  updateSuggestions();
+  render();
+});
+
+document.getElementById("routeSelect").addEventListener("change", e => {
+  currentRoute = e.target.value;
+  render();
+});
+
+document.getElementById("driverSelect").addEventListener("change", e => {
+  shiftState.driver = e.target.value;
+  if (dayIsOpen()) applyVisibleDay();
+  updateShiftInfo();
+  render();
+});
+
+document.getElementById("workDate").addEventListener("change", () => {
+  onWorkDateChange();
+});
+
+function syncTimes() {
+  shiftState.start = document.getElementById("startTime").value;
+  shiftState.finish = document.getElementById("finishTime").value;
+  updateShiftInfo();
+}
+
+document.getElementById("startTime").addEventListener("change", syncTimes);
+document.getElementById("finishTime").addEventListener("change", syncTimes);
+
+function markRequiredFields() {
+  const checks = [
+    ["routeSelect", "route"],
+    ["driverSelect", "driver"],
+    ["workDate", "date"],
+    ["startTime", "start time"],
+    ["finishTime", "stop time"]
+  ];
+  const missing = [];
+  checks.forEach(([id, label]) => {
+    const el = document.getElementById(id);
+    const fld = el.closest(".fld");
+    const empty = !el.value;
+    if (fld) fld.classList.toggle("missing", empty);
+    if (empty) missing.push(label);
+  });
+  return missing;
+}
+
+["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => {
+    const el = document.getElementById(id);
+    const fld = el.closest(".fld");
+    if (el.value && fld) fld.classList.remove("missing");
+  });
+});
+
+document.getElementById("specialStops").addEventListener("input", e => {
+  const input = e.target.closest(".over-amt, .driver-notes");
+  if (!input) return;
+  const el = input.closest(".stop");
+  const stop = el && specialStops[parseInt(el.dataset.special, 10)];
+  if (!stop) return;
+  if (input.classList.contains("over-amt")) stop.overAmount = input.value;
+  else stop.driverNotes = input.value;
+});
+
+document.getElementById("specialStops").addEventListener("click", e => {
+  const addBtn = e.target.closest("#addSpecial");
+  if (addBtn) {
+    specialStops.push({ place: "", done: false, completedAt: null, overAmount: "", driverNotes: "" });
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const removeBtn = e.target.closest(".remove-special");
+  if (removeBtn) {
+    const i = parseInt(removeBtn.dataset.special);
+    specialStops.splice(i, 1);
+    saveState();
+    renderSpecials();
+    return;
+  }
+  const checkbox = e.target.closest(".checkbox");
+  if (checkbox) {
+    const stopEl = checkbox.closest(".stop");
+    const i = parseInt(stopEl.dataset.special);
+    if (specialStops[i]) {
+      const doUncheck = () => {
+        specialStops[i].done = false;
+        specialStops[i].completedAt = null;
+        saveState();
+        renderSpecials();
+      };
+      if (specialStops[i].done) {
+        showConfirm(doUncheck);
+      } else {
+        specialStops[i].done = true;
+        specialStops[i].completedAt = new Date().toISOString();
+        saveState();
+        renderSpecials();
+      }
+    }
+  }
+});
+
+document.getElementById("specialStops").addEventListener("input", e => {
+  // Special fields are saved when the ✓ button is tapped
+});
+
+function setMode(mode) {
+  const reporting = mode === "report";
+  document.getElementById("modeSubmit").classList.toggle("active", !reporting);
+  document.getElementById("modeReport").classList.toggle("active", reporting);
+  document.getElementById("workSection").style.display = reporting ? "none" : "";
+  document.getElementById("workControls").style.display = reporting ? "none" : "";
+  document.getElementById("stops").style.display = reporting ? "none" : "";
+  document.getElementById("specialStops").style.display = reporting ? "none" : "";
+  const footer = document.querySelector("footer");
+  if (footer) footer.style.display = reporting ? "none" : "";
+  document.getElementById("reportView").style.display = reporting ? "" : "none";
+  if (reporting) {
+    const fromEl = document.getElementById("exportDateFrom");
+    const toEl = document.getElementById("exportDateTo");
+    if (!fromEl.value || !toEl.value) {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 90);
+      const iso = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      };
+      if (!fromEl.value) fromEl.value = iso(start);
+      if (!toEl.value) toEl.value = iso(end);
+    }
+    renderReport(false);
+  }
+}
+
+document.getElementById("modeSubmit").addEventListener("click", () => setMode("submit"));
+document.getElementById("modeReport").addEventListener("click", () => setMode("report"));
+
+document.getElementById("submitDayBtn").addEventListener("click", submitDay);
+
+async function submitDay() {
+  const btn = document.getElementById("submitDayBtn");
+  const status = document.getElementById("submitStatus");
+  currentRoute = document.getElementById("routeSelect").value;
+  shiftState.driver = document.getElementById("driverSelect").value;
+  shiftState.date = document.getElementById("workDate").value;
+  shiftState.start = document.getElementById("startTime").value;
+  shiftState.finish = document.getElementById("finishTime").value;
+  const missing = markRequiredFields();
+  if (missing.length) {
+    status.classList.add("error");
+    status.textContent = "Fill in " + missing.join(", ") + " before submitting.";
+    updateShiftInfo();
+    return;
+  }
+  status.classList.remove("error");
+  captureTypedNotes();
+  saveState();
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+  const stops = getAllStops();
+  const rows = stops.map(stop => stopPayload(stop, { route: stop._routeName || "" }));
+  specialStops.forEach(stop => {
+    rows.push(stopPayload({
+      account: "Special",
+      place: stop.place || "",
+      notes: "",
+      done: !!stop.done,
+      completedAt: stop.completedAt || "",
+      overAmount: stop.overAmount || "",
+      driverNotes: stop.driverNotes || "",
+      savedComments: stop.savedComments || []
+    }, { route: "Special" }));
+  });
+  try {
+    await postRows(rows);
+    status.textContent = `Submitted ${stops.length + specialStops.length} stops for ${shiftState.driver} on ${formatDate(shiftState.date)}.`;
+    btn.textContent = "Submitted";
+    clearAmounts();
+    saveState();
+    resetShiftFields();
+  } catch (e) {
+    status.textContent = "Saved on this device. Could not reach the sheet.";
+    btn.textContent = "Submit";
+  }
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = "Submit";
+  }, 1400);
+}
+
+document.getElementById("exportGo").addEventListener("click", () => renderReport(false));
+document.getElementById("exportDownload").addEventListener("click", () => renderReport(true));
+
+function normalizeDate(value) {
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return "";
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[1] + "-" + iso[2] + "-" + iso[3];
+  const gviz = s.match(/^Date\((\d+),(\d+),(\d+)/);
+  if (gviz) {
+    return gviz[1] + "-" + String(Number(gviz[2]) + 1).padStart(2, "0") + "-" + String(gviz[3]).padStart(2, "0");
+  }
+  const mdy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (mdy) return mdy[3] + "-" + mdy[1].padStart(2, "0") + "-" + mdy[2].padStart(2, "0");
+  const parsed = new Date(s);
+  if (!isNaN(parsed.getTime())) {
+    return parsed.getFullYear() + "-" + String(parsed.getMonth() + 1).padStart(2, "0") + "-" + String(parsed.getDate()).padStart(2, "0");
+  }
+  return s;
+}
+
+function field(record, name) {
+  if (!record) return "";
+  if (record[name] != null && record[name] !== "") return record[name];
+  const key = Object.keys(record).find(k => String(k).trim().toLowerCase() === name.toLowerCase());
+  return key ? record[key] : "";
+}
+
+function routeMatches(filter, routeName) {
+  if (!filter || filter === "all") return true;
+  const named = (routes[filter] && routes[filter].name) || filter;
+  return routeName === filter || routeName === named;
+}
+
+function parseStamp(value) {
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return 0;
+  const gviz = s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
+  if (gviz) {
+    return new Date(Number(gviz[1]), Number(gviz[2]), Number(gviz[3]), Number(gviz[4] || 0), Number(gviz[5] || 0), Number(gviz[6] || 0)).getTime();
+  }
+  const t = Date.parse(s);
+  return isNaN(t) ? 0 : t;
+}
+
+function formatStamp(value) {
+  const ms = parseStamp(value);
+  if (!ms) return String(value || "");
+  return new Date(ms).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+function recordsToRows(records) {
+  const from = document.getElementById("exportDateFrom").value;
+  const to = document.getElementById("exportDateTo").value;
+  const driverFilter = document.getElementById("exportDriver").value;
+  const routeFilter = document.getElementById("exportRoute").value;
+  const latest = new Map();
+  (records || []).forEach(record => {
+    const date = normalizeDate(field(record, "Date"));
+    const driver = String(field(record, "Driver") || "");
+    const routeName = String(field(record, "Route") || "");
+    if (!date && !driver && !routeName && !field(record, "Place")) return;
+    if (from && date && date < from) return;
+    if (to && date && date > to) return;
+    if (driverFilter !== "all" && driver !== driverFilter) return;
+    if (!routeMatches(routeFilter, routeName)) return;
+    const updatedRaw = field(record, "Last Updated") || field(record, "Timestamp") || "";
+    const row = [
+      date,
+      driver,
+      routeName,
+      String(field(record, "Account") || ""),
+      String(field(record, "Place") || ""),
+      String(field(record, "Route Notes") || ""),
+      String(field(record, "Completed") || "No"),
+      String(field(record, "Completed At") || ""),
+      String(field(record, "Amount Over Standard") || ""),
+      String(field(record, "Driver Notes") || ""),
+      String(field(record, "Saved Comments") || ""),
+      formatStamp(updatedRaw),
+      String(field(record, "Updated By") || "")
+    ];
+    row._stamp = parseStamp(updatedRaw);
+    const key = [date, driver, routeName, row[3], row[4]].join("|").toLowerCase();
+    const prev = latest.get(key);
+    if (!prev || row._stamp >= prev._stamp) latest.set(key, row);
+  });
+  const dataRows = [...latest.values()].sort((a, b) => String(b[0]).localeCompare(String(a[0])) || b._stamp - a._stamp);
+  return { from, to, driverFilter, routeFilter, dataRows };
+}
+
+function loadGviz() {
+  return new Promise((resolve, reject) => {
+    window.google = window.google || {};
+    window.google.visualization = window.google.visualization || {};
+    let done = false;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => finish(new Error("timeout")), 10000);
+    function cleanup() {
+      clearTimeout(timer);
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(err, value) {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (err) reject(err);
+      else resolve(value);
+    }
+    window.google.visualization.Query = {
+      setResponse(resp) {
+        if (!resp || resp.status !== "ok" || !resp.table) {
+          finish(new Error("gviz"));
+          return;
+        }
+        const headers = (resp.table.cols || []).map(col => col.label || "");
+        const records = (resp.table.rows || []).map(row => {
+          const obj = {};
+          headers.forEach((header, i) => {
+            const cell = row.c && row.c[i];
+            if (!cell) obj[header] = "";
+            else if (cell.f != null && cell.f !== "") obj[header] = cell.f;
+            else obj[header] = cell.v == null ? "" : cell.v;
+          });
+          return obj;
+        });
+        finish(null, records);
+      }
+    };
+    script.onerror = () => finish(new Error("network"));
+    script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&headers=1&sheet=" + encodeURIComponent(SHEET_TAB);
+    document.head.appendChild(script);
+  });
+}
+
+function loadScriptRows() {
+  return new Promise((resolve, reject) => {
+    const cb = "kasotaCb_" + Math.random().toString(36).slice(2);
+    let done = false;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => finish(new Error("timeout")), 10000);
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (e) {}
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(err, value) {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (err) reject(err);
+      else resolve(value);
+    }
+    window[cb] = (payload) => {
+      if (!payload || !Array.isArray(payload.rows)) finish(new Error("old script"));
+      else finish(null, payload.rows);
+    };
+    script.onerror = () => finish(new Error("network"));
+    script.onload = () => setTimeout(() => finish(new Error("empty")), 400);
+    script.src = REPORTING_URL + "?action=rows&callback=" + cb;
+    document.head.appendChild(script);
+  });
+}
+
+async function loadSheetRecords() {
+  try {
+    return await loadGviz();
+  } catch (e) {
+    return await loadScriptRows();
+  }
+}
+
+function rowsToCsv(rows) {
+  return rows.map(row =>
+    row.map(cell => {
+      const str = String(cell == null ? "" : cell);
+      return str.includes(",") || str.includes('"') || str.includes("\n")
+        ? '"' + str.replace(/"/g, '""') + '"'
+        : str;
+    }).join(",")
+  ).join("\n");
+}
+
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";");
+}
+
+function groupReport(rows, index) {
+  const map = new Map();
+  rows.forEach(row => {
+    const key = row[index] || "—";
+    if (!map.has(key)) map.set(key, { done: 0, total: 0, over: 0 });
+    const group = map.get(key);
+    group.total += 1;
+    if (row[6] === "Yes") group.done += 1;
+    if (row[8]) group.over += 1;
+  });
+  return [...map.entries()];
+}
+
+function barChart(groups, sort) {
+  const list = groups.slice().sort(sort);
+  if (!list.length) return '<p class="report-note">Nothing submitted in this range.</p>';
+  const max = Math.max(...list.map(([, group]) => group.total), 1);
+  return list.map(([name, group]) => {
+    const pct = group.total ? Math.round((group.done / group.total) * 100) : 0;
+    const width = Math.max(8, Math.round((group.total / max) * 100));
+    return `<div class="bar-row">
+      <div class="bar-name">${esc(name)}</div>
+      <div class="bar-track" style="width:${width}%" title="${pct}% complete"><span style="width:${pct}%"></span></div>
+      <div class="bar-stat">${group.done}/${group.total}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderDashboard(dataRows) {
+  const total = dataRows.length;
+  const done = dataRows.filter(row => row[6] === "Yes").length;
+  const over = dataRows.filter(row => row[8]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const cards = [
+    ["Stops", total, "in range"],
+    ["Completed", done, pct + "%"],
+    ["Open", total - done, "not completed"],
+    ["Over standard", over, "stops with an amount"]
+  ];
+  document.getElementById("dashCards").innerHTML = cards.map(([label, n, sub]) =>
+    `<div class="dash-card"><div class="label">${esc(label)}</div><div class="n">${esc(n)}</div><div class="sub">${esc(sub)}</div></div>`
+  ).join("");
+  const byCount = (a, b) => b[1].total - a[1].total || String(a[0]).localeCompare(String(b[0]));
+  document.getElementById("dashDays").innerHTML = barChart(groupReport(dataRows, 0), (a, b) => String(a[0]).localeCompare(String(b[0])));
+  document.getElementById("dashRoutes").innerHTML = barChart(groupReport(dataRows, 2), byCount);
+  document.getElementById("dashDrivers").innerHTML = barChart(groupReport(dataRows, 1), byCount);
+  document.getElementById("dashAccounts").innerHTML = barChart(groupReport(dataRows, 3), byCount);
+}
+
+async function renderReport(download) {
+  const headers = ["Date", "Driver", "Route", "Account", "Place", "Route Notes", "Completed", "Completed At", "Amount Over Standard", "Driver Notes", "Saved Comments", "Last Updated", "Updated By"];
+  const note = document.getElementById("reportNote");
+  const wrap = document.getElementById("reportWrap");
+  const table = document.getElementById("reportTable");
+  note.textContent = "Loading the Google Sheet…";
+  let records;
+  try {
+    records = await loadSheetRecords();
+  } catch (e) {
+    renderDashboard([]);
+    wrap.style.display = "none";
+    table.innerHTML = "";
+    note.textContent = "The Google script is reachable, but this version has no doPost or doGet, so nothing is saved and reporting cannot read the sheet. Open Kasota Salt App, replace the code, then Deploy → Manage deployments → pencil → New version → Deploy. Execute as Me, access Anyone.";
+    return;
+  }
+  const { driverFilter, routeFilter, dataRows } = recordsToRows(records);
+  const from = document.getElementById("exportDateFrom").value;
+  const to = document.getElementById("exportDateTo").value;
+  renderDashboard(dataRows);
+
+  if (!dataRows.length) {
+    note.textContent = "The sheet has no rows for those filters. Submit a day, then update the dashboard.";
+    wrap.style.display = "none";
+    table.innerHTML = "";
+    return;
+  }
+
+  note.textContent = `${dataRows.length} stops from the Google Sheet. ${driverFilter === "all" ? "All drivers" : driverFilter}, ${routeFilter === "all" ? "all routes" : routeFilter}.`;
+  wrap.style.display = "";
+  table.innerHTML =
+    "<thead><tr>" + headers.map(h => `<th>${esc(h)}</th>`).join("") + "</tr></thead><tbody>" +
+    dataRows.map(row => "<tr>" + row.map(cell => `<td>${esc(cell)}</td>`).join("") + "</tr>").join("") +
+    "</tbody>";
+
+  if (!download) return;
+  const csvRows = [
+    ["Kasota Salt - Report"],
+    ["Generated", new Date().toLocaleString()],
+    ["Date From", from || "any"],
+    ["Date To", to || "any"],
+    ["Driver Filter", driverFilter],
+    ["Route Filter", routeFilter],
+    [],
+    headers,
+    ...dataRows
+  ];
+  const filename = `Kasota_Salt_Report_${from || "all"}_to_${to || "all"}.csv`;
+  const blob = new Blob([rowsToCsv(csvRows)], { type: "text/csv;charset=utf-8;" });
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  } catch (e) {
+    window.open("data:text/csv;charset=utf-8," + encodeURIComponent(rowsToCsv(csvRows)), "_blank");
+  }
+}
+
+let routesShared = false;
+let editDraft = [];
+
+function setTyped(stop, field, value) {
+  if (!stop) return;
+  stop[field] = (value || "").trim();
+}
+
+function captureTypedNotes() {
+  document.querySelectorAll("#stops .stop").forEach(el => {
+    const stop = routes[el.dataset.route] && routes[el.dataset.route].stops[parseInt(el.dataset.idx, 10)];
+    if (!stop) return;
+    const amt = el.querySelector(".over-amt");
+    const notes = el.querySelector(".driver-notes");
+    setTyped(stop, "overAmount", amt && amt.value);
+    setTyped(stop, "driverNotes", notes && notes.value);
+  });
+  document.querySelectorAll("#specialStops .stop").forEach(el => {
+    const stop = specialStops[parseInt(el.dataset.special, 10)];
+    if (!stop) return;
+    const place = el.querySelector(".special-place");
+    if (place) stop.place = place.value || "";
+    const amt = el.querySelector(".over-amt");
+    const notes = el.querySelector(".driver-notes");
+    setTyped(stop, "overAmount", amt && amt.value);
+    setTyped(stop, "driverNotes", notes && notes.value);
+  });
+}
+
+function clearAmounts() {
+  Object.keys(routes).forEach(key => {
+    routes[key].stops.forEach(stop => {
+      stop.overAmount = "";
+      stop.driverNotes = "";
+      stop.savedComments = [];
+    });
+  });
+  specialStops.forEach(stop => {
+    stop.overAmount = "";
+    stop.driverNotes = "";
+    stop.savedComments = [];
+  });
+}
+
+let confirmedDate = "";
+let dayRows = [];
+let dateCheckToken = 0;
+
+function dayIsOpen() {
+  return !!(shiftState.date && confirmedDate && shiftState.date === confirmedDate);
+}
+
+function blankAllStops() {
+  Object.keys(routes).forEach(key => {
+    routes[key].stops.forEach(stop => {
+      stop.done = false;
+      stop.completedAt = null;
+      stop.overAmount = "";
+      stop.driverNotes = "";
+      stop.savedComments = [];
+    });
+  });
+  specialStops = [];
+}
+
+function routeKeyFromName(name) {
+  const wanted = String(name || "").trim().toLowerCase();
+  if (!wanted || wanted === "special") return "";
+  const found = Object.keys(routes).find(key => String(routes[key].name || "").trim().toLowerCase() === wanted);
+  return found || "";
+}
+
+function toTimeValue(value) {
+  const s = String(value || "").trim();
+  const match = s.match(/(\d{1,2}):(\d{2})/);
+  if (!match) return "";
+  return match[1].padStart(2, "0") + ":" + match[2];
+}
+
+function applyRowsToStops(rows) {
+  rows.forEach(record => {
+    const account = String(field(record, "Account") || "").trim().toLowerCase();
+    const place = String(field(record, "Place") || "").trim().toLowerCase();
+    const completed = String(field(record, "Completed") || "").toLowerCase() === "yes";
+    const completedAt = field(record, "Completed At") || null;
+    const overAmount = String(field(record, "Amount Over Standard") || "");
+    const driverNotes = String(field(record, "Driver Notes") || "");
+    if (account === "special" || String(field(record, "Route") || "").trim().toLowerCase() === "special") {
+      if (place) {
+        specialStops.push({
+          place: String(field(record, "Place") || ""),
+          done: completed,
+          completedAt,
+          overAmount,
+          driverNotes,
+          savedComments: []
+        });
+      }
+      return;
+    }
+    const routeKey = routeKeyFromName(field(record, "Route"));
+    if (!routes[routeKey]) return;
+    const stop = routes[routeKey].stops.find(s =>
+      String(s.account || "").trim().toLowerCase() === account &&
+      String(s.place || "").trim().toLowerCase() === place
+    );
+    if (!stop) return;
+    stop.done = completed;
+    stop.completedAt = completedAt;
+    stop.overAmount = overAmount;
+    stop.driverNotes = driverNotes;
+  });
+  const timed = rows.find(record => field(record, "Start") || field(record, "Finish"));
+  if (!timed) return;
+  const start = toTimeValue(field(timed, "Start"));
+  const finish = toTimeValue(field(timed, "Finish"));
+  if (start) {
+    shiftState.start = start;
+    document.getElementById("startTime").value = start;
+  }
+  if (finish) {
+    shiftState.finish = finish;
+    document.getElementById("finishTime").value = finish;
+  }
+}
+
+function applyVisibleDay() {
+  blankAllStops();
+  if (!shiftState.driver) return;
+  const rows = dayRows.filter(record => String(field(record, "Driver") || "") === shiftState.driver);
+  applyRowsToStops(rows);
+  updateShiftInfo();
+}
+
+function cancelDatePick() {
+  confirmedDate = "";
+  dayRows = [];
+  shiftState.date = "";
+  document.getElementById("workDate").value = "";
+  blankAllStops();
+  updateShiftInfo();
+  render();
+}
+
+async function onWorkDateChange() {
+  const date = document.getElementById("workDate").value;
+  const token = ++dateCheckToken;
+  shiftState.date = date;
+  confirmedDate = "";
+  dayRows = [];
+  blankAllStops();
+  updateShiftInfo();
+  render();
+  const status = document.getElementById("submitStatus");
+  if (!date) {
+    status.textContent = "";
+    return;
+  }
+  status.classList.remove("error");
+  status.textContent = "Checking the sheet for this date…";
+  let rows = [];
+  try {
+    const all = await loadSheetRecords();
+    if (token !== dateCheckToken) return;
+    rows = all.filter(record => normalizeDate(field(record, "Date")) === date);
+  } catch (e) {
+    if (token !== dateCheckToken) return;
+    status.textContent = "Couldn't read the sheet. You can still enter a new submission.";
+    confirmedDate = date;
+    render();
+    return;
+  }
+  if (!rows.length) {
+    status.textContent = "No data for this date. Enter the new submission.";
+    confirmedDate = date;
+    render();
+    return;
+  }
+  status.textContent = "";
+  showConfirm(() => {
+    dayRows = rows;
+    confirmedDate = date;
+    const drivers = [...new Set(rows.map(record => String(field(record, "Driver") || "")).filter(Boolean))];
+    const driverSelect = document.getElementById("driverSelect");
+    if (drivers.length === 1 && [...driverSelect.options].some(option => option.value === drivers[0])) {
+      shiftState.driver = drivers[0];
+      driverSelect.value = drivers[0];
+    }
+    const routeNames = [...new Set(rows.map(record => routeKeyFromName(field(record, "Route"))).filter(Boolean))];
+    if (routeNames.length === 1) {
+      currentRoute = routeNames[0];
+      document.getElementById("routeSelect").value = routeNames[0];
+    }
+    applyVisibleDay();
+    status.textContent = "Loaded saved data for " + formatDate(date) + ". Submit will update it.";
+    render();
+  }, "Data for " + formatDate(date) + " is already on the sheet. Are you sure you want to update it?", "Yes, update", "Cancel", cancelDatePick);
+}
+
+function resetShiftFields() {
+  currentRoute = "";
+  confirmedDate = "";
+  dayRows = [];
+  shiftState.driver = "";
+  shiftState.date = "";
+  shiftState.start = "";
+  shiftState.finish = "";
+  blankAllStops();
+  ["routeSelect", "driverSelect", "workDate", "startTime", "finishTime"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.querySelectorAll(".fld.missing").forEach(el => el.classList.remove("missing"));
+  searchTerm = "";
+  const search = document.getElementById("search");
+  if (search) search.value = "";
+  updateShiftInfo();
+  render();
+}
+
+function catalogFromRoutes() {
+  const catalog = {};
+  Object.keys(routes).forEach(key => {
+    catalog[key] = routes[key].stops.map(s => ({
+      account: s.account || "",
+      place: s.place || "",
+      notes: s.notes || "",
+      amt: s.amt || ""
+    }));
+  });
+  return catalog;
+}
+
+function loadLocalCatalog() {
+  try {
+    return JSON.parse(safeStorage.getItem("kasota-route-catalog") || "null");
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyRouteCatalog(catalog) {
+  if (!catalog) return;
+  Object.keys(routes).forEach(key => {
+    if (!Array.isArray(catalog[key])) return;
+    const prev = routes[key].stops || [];
+    routes[key].stops = catalog[key].filter(s => s && (s.place || s.account)).map(s => {
+      const old = prev.find(p => p.account === s.account && p.place === s.place) || {};
+      const stop = {
+        account: s.account || "",
+        place: s.place || "",
+        done: !!old.done,
+        completedAt: old.completedAt || null,
+        overAmount: old.overAmount || "",
+        driverNotes: old.driverNotes || "",
+        savedComments: old.savedComments || []
+      };
+      if (s.notes) stop.notes = s.notes;
+      if (s.amt) stop.amt = s.amt;
+      return stop;
+    });
+  });
+}
+
+function refreshAccountFilter() {
+  const sel = document.getElementById("accountFilter");
+  if (!sel) return;
+  const current = sel.value || "all";
+  const names = new Set();
+  Object.keys(routes).forEach(key => routes[key].stops.forEach(s => { if (s.account) names.add(s.account); }));
+  sel.innerHTML = `<option value="all">All</option>` + [...names].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === current) ? current : "all";
+  currentFilter = sel.value;
+}
+
+function rowsToCatalog(list) {
+  const catalog = {};
+  (list || []).forEach(row => {
+    const key = row.route || row["Route Key"];
+    if (!routes[key]) return;
+    if (!catalog[key]) catalog[key] = [];
+    catalog[key].push({
+      account: row.account || row.Account || "",
+      place: row.place || row.Place || "",
+      notes: row.notes || row.Notes || "",
+      amt: row.amt || row.Amount || ""
+    });
+  });
+  return catalog;
+}
+
+function loadSharedRoutes() {
+  const cb = "kasotaRoutes_" + Math.random().toString(36).slice(2);
+  const script = document.createElement("script");
+  let done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    try { delete window[cb]; } catch (e) {}
+    if (script.parentNode) script.parentNode.removeChild(script);
+  }
+  window[cb] = (payload) => {
+    if (payload && Array.isArray(payload.routes)) {
+      routesShared = true;
+      if (payload.routes.length) {
+        applyRouteCatalog(rowsToCatalog(payload.routes));
+        refreshAccountFilter();
+        loadState();
+        render();
+      }
+    }
+    finish();
+  };
+  script.onerror = finish;
+  script.src = REPORTING_URL + "?action=routes&callback=" + cb;
+  document.head.appendChild(script);
+  setTimeout(finish, 8000);
+}
+
+async function shareRouteCatalog() {
+  safeStorage.setItem("kasota-route-catalog", JSON.stringify(catalogFromRoutes()));
+  if (!routesShared || !REPORTING_URL) return;
+  await fetch(REPORTING_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ action: "saveRoutes", routes: catalogFromRoutes() })
+  });
+}
+
+function paintEditDraft() {
+  const box = document.getElementById("editStops");
+  if (!editDraft.length) {
+    box.innerHTML = `<p>No stops on this route yet.</p>`;
+    return;
+  }
+  box.innerHTML = editDraft.map((s, i) => `
+    <div class="edit-stop">
+      <input data-i="${i}" data-field="account" placeholder="Account" value="${esc(s.account)}">
+      <input data-i="${i}" data-field="place" placeholder="Place" value="${esc(s.place)}">
+      <input data-i="${i}" data-field="notes" placeholder="Route notes" value="${esc(s.notes)}">
+      <button type="button" class="edit-remove" data-i="${i}">Remove</button>
+    </div>
+  `).join("");
+}
+
+function loadEditDraft() {
+  const key = document.getElementById("editRouteSelect").value;
+  const route = routes[key];
+  editDraft = route ? route.stops.map(s => ({
+    account: s.account || "",
+    place: s.place || "",
+    notes: s.notes || "",
+    amt: s.amt || ""
+  })) : [];
+  paintEditDraft();
+}
+
+function openRouteEditor() {
+  const sel = document.getElementById("editRouteSelect");
+  sel.innerHTML = Object.keys(routes).map(key => `<option value="${key}">${esc(routes[key].name)}</option>`).join("");
+  const prefer = currentRoute && routes[currentRoute] ? currentRoute : Object.keys(routes)[0];
+  sel.value = prefer;
+  loadEditDraft();
+  document.getElementById("routeEditorNote").textContent = routesShared
+    ? "Save shares this list with everyone using the app."
+    : "Saved on this browser now. Update the Google script so everyone else gets the same list.";
+  document.getElementById("routeEditor").style.display = "flex";
+}
+
+document.getElementById("editRoutesBtn").addEventListener("click", openRouteEditor);
+document.getElementById("closeRouteEditor").addEventListener("click", () => {
+  document.getElementById("routeEditor").style.display = "none";
+});
+document.getElementById("editRouteSelect").addEventListener("change", loadEditDraft);
+document.getElementById("addEditStop").addEventListener("click", () => {
+  editDraft.push({ account: "", place: "", notes: "", amt: "" });
+  paintEditDraft();
+});
+document.getElementById("editStops").addEventListener("input", e => {
+  const input = e.target.closest("input");
+  if (!input) return;
+  const row = editDraft[Number(input.dataset.i)];
+  if (row) row[input.dataset.field] = input.value;
+});
+document.getElementById("editStops").addEventListener("click", e => {
+  const btn = e.target.closest(".edit-remove");
+  if (!btn) return;
+  editDraft.splice(Number(btn.dataset.i), 1);
+  paintEditDraft();
+});
+document.getElementById("saveRouteEditor").addEventListener("click", async () => {
+  const key = document.getElementById("editRouteSelect").value;
+  const note = document.getElementById("routeEditorNote");
+  if (!routes[key]) return;
+  const prev = routes[key].stops;
+  routes[key].stops = editDraft.filter(s => (s.place || s.account || "").trim()).map(s => {
+    const old = prev.find(p => p.account === s.account && p.place === s.place) || {};
+    const stop = {
+      account: (s.account || "").trim(),
+      place: (s.place || "").trim(),
+      done: !!old.done,
+      completedAt: old.completedAt || null,
+      overAmount: old.overAmount || "",
+      driverNotes: old.driverNotes || "",
+      savedComments: old.savedComments || []
+    };
+    if ((s.notes || "").trim()) stop.notes = s.notes.trim();
+    if ((s.amt || "").trim()) stop.amt = s.amt.trim();
+    return stop;
+  });
+  refreshAccountFilter();
+  if (currentRoute) render();
+  try {
+    await shareRouteCatalog();
+    note.textContent = routesShared ? "Saved and shared." : "Saved on this browser.";
+  } catch (e) {
+    note.textContent = "Saved on this browser. Could not reach the sheet.";
+  }
+});
+
+try {
+  applyRouteCatalog(loadLocalCatalog());
+  refreshAccountFilter();
+  loadState();
+  render();
+  loadSharedRoutes();
+} catch (err) {
+  console.error(err);
+  alert("App startup error: " + (err.message || err));
+}
+</script>
+</body>
+</html>
